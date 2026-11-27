@@ -1,0 +1,18 @@
+<!-- SPDX-License-Identifier: LGPL-3.0-only -->
+<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
+
+# Summary
+
+[Introduction](index.md)
+
+# Guides
+
+- [Reading Genotyper documents](genotyper.md)
+- [Reading GeneScan documents](genescan.md)
+- [Reading GeneMapper projects](genemapper.md)
+
+# Reference
+
+- [The Genotyper format](genotyper-format.md)
+- [Cheatsheet](cheatsheet.md)
+- [Design](design.md)
