@@ -4,8 +4,9 @@
 [![Documentation](https://img.shields.io/badge/docs-github%20pages-blue)](https://mplx.github.io/deck-genotf/)
 [![release](https://img.shields.io/github/v/release/mplx/deck-genotf)](https://github.com/mplx/deck-genotf/releases/latest)
 
-Read **geno**typing **f**ile formats of the Applied Biosystems™
-fragment-analysis software family in [Jennifer](https://jennifer-lang.dev/),
+`genotf` stands for *genotyping file format*. The deck reads the file formats
+of the Applied Biosystems™ fragment-analysis software family in
+[Jennifer](https://jennifer-lang.dev/),
 without the software and without a classic Mac: Genotyper™ documents
 (`.gta`) with categories, dye lanes, allele calls and results tables;
 GeneScan™ and ABI PRISM™ 310 sample sheets, injection lists and projects;
@@ -67,7 +68,8 @@ tools/pack.sh dist                   # build the release archive
 
 Applied Biosystems™, ABI PRISM™, Genotyper™, GeneScan™ and GeneMapper™ are trademarks
 of Thermo Fisher Scientific Inc. or its subsidiaries; Mac OS is a trademark
-of Apple Inc. They are used only to describe the files this deck reads.
+of Apple Inc. Other product and company names may be trademarks of their
+respective owners. They are used only to describe the files this deck reads.
 This deck is an independent project, not affiliated with, sponsored or
 endorsed by Thermo Fisher Scientific or Apple.
 
@@ -77,12 +79,3 @@ LGPL-3.0-only, see [LICENSE](LICENSE). Copyright (C) 2026 mplx &lt;mplx@jennifer
 
 `tools/check-headers.sh` checks every source file's SPDX header against
 `deck.toml`.
-
-## Trademarks
-
-<!-- Name the third-party brands the deck works with and their owners, put ™ after the first prose use of each brand in every doc (never in code, URLs or headings), or delete this section if the deck names none. -->
-
-Brand™ and Product™ are trademarks of Owner Inc. Other product and company
-names may be trademarks of their respective owners. They are used only to
-identify the products this deck works with. This deck is an independent
-project, not affiliated with, sponsored or endorsed by Owner Inc.

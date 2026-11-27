@@ -3,9 +3,9 @@
 
 # @mplx/genotf
 
-`genotf` reads **geno**typing **f**ile formats: the files of the Applied
-Biosystems™ fragment-analysis software family, without the software and
-without a classic Mac:
+`genotf` stands for *genotyping file format*. It reads the files of the
+Applied Biosystems™ fragment-analysis software family, without the software
+and without a classic Mac:
 
 - **Genotyper™ documents** (`.gta`, Genotyper 3.x for Mac OS and Windows):
   categories, dye lanes with peak tables and labels, allele calls, and the
