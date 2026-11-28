@@ -3,26 +3,40 @@
 
 # genotf cheatsheet
 
-Every export of `@mplx/genotf`. Guides are listed in
+Every export of `@skiffyard/genotf`. Guides are listed in
 [the introduction](index.md).
 
 ```jennifer
-import "@mplx/genotf/" as genotf;
-import "@mplx/genotf/genotyper.j" as genotyper;
-import "@mplx/genotf/genescan.j" as genescan;
-import "@mplx/genotf/genemapper.j" as genemapper;
-import "@mplx/genotf/macalias.j" as macalias;
+import "@skiffyard/genotf/" as genotf;
+import "@skiffyard/genotf/genotyper.j" as genotyper;
+import "@skiffyard/genotf/genescan.j" as genescan;
+import "@skiffyard/genotf/genemapper.j" as genemapper;
+import "@skiffyard/genotf/gmtable.j" as gmtable;
+import "@skiffyard/genotf/osiris.j" as osiris;
+import "@skiffyard/genotf/macalias.j" as macalias;
 ```
 
 Every failure is `Error{kind: "genotf"}`, except what the dependencies throw
 for broken input: `@deckyard/abif` (kind `"abif"`) under `genescan`,
-`@mplx/javaser` (kind `"javaser"` or `"limit"`) under `genemapper`.
+`@skiffyard/javaser` (kind `"javaser"` or `"limit"`) under `genemapper`, and
+`xml`'s `"limit"` under `osiris`.
 
 ## Telling formats apart (`genotf`)
 
 | Function | Returns | Does |
 |---|---|---|
 | `genotf.formatOf(data)` | `string` | `"genotyper"`, `"genemapper"`, `"abif"`, `"java-serialization"`, or `""`, from the first bytes |
+
+### `genotf.Typing`
+
+What `gmtable.typings` and `osiris.typings` return: one sample's alleles
+per locus, the shape of `@deckyard/forensicgenetics`' `Mixture.loci`.
+
+| Field | Meaning |
+|---|---|
+| `sample as string` | the sample's name |
+| `file as string` | its sample file, `""` when the source names none |
+| `loci as map of string to list of string` | locus -> allele names, first-seen order, no repeats; loci without alleles left out |
 
 ## Genotyper documents (`genotyper`)
 
@@ -192,6 +206,188 @@ for broken input: `@deckyard/abif` (kind `"abif"`) under `genescan`,
 | `origin as string` | `"HEURISTIC_ENGINE"`, `"USER"` |
 | `operation as string` | the algorithm or `"Delete Operation"`; `""` if none |
 | `status as string` | `"Created"`, `"Deleted"`, `"Edited"` or `""` |
+
+## GeneMapper and Peak Scanner tables (`gmtable`)
+
+| Function | Returns | Does |
+|---|---|---|
+| `gmtable.read(data)` | `gmtable.Table` | parse an exported tab-delimited table: header and cells |
+| `gmtable.open(path)` | `gmtable.Table` | `read` of a file |
+| `gmtable.cell(t, row, name)` | `string` | the cell of row `row` (from 0) under the column named `name` |
+| `gmtable.genotypes(t)` | `list of gmtable.Genotype` | the rows of a Genotypes table, numbered columns collapsed into peaks |
+| `gmtable.sizing(t)` | `list of gmtable.SizedPeak` | the rows of a Sizing table, GeneMapper's or Peak Scanner's |
+| `gmtable.typings(rows)` | `list of genotf.Typing` | alleles per marker for each sample file; empty and off-ladder alleles left out |
+
+### `gmtable.Table`
+
+| Field | Meaning |
+|---|---|
+| `kind as string` | `"genotypes"`, `"sizing"` or `""` |
+| `columns as list of string` | the header names; a trailing empty one dropped |
+| `rows as list of list of string` | the cells, unquoted |
+
+### `gmtable.Peak`
+
+| Field | Meaning |
+|---|---|
+| `allele as string` | `Allele n`: `"15"`, `"OL"`, `"?"`, or `""` |
+| `sizeBp as float` | `Size n`, bp; -1.0 if empty |
+| `height as int` | `Height n`, RFU; -1 if empty |
+| `area as float` | `Peak Area n` or `Area n`; -1.0 if empty |
+| `dataPoint as int` | `Data Point n`; -1 if empty |
+| `offLadder as bool` | the allele is `OL` or `?` |
+
+### `gmtable.Genotype`
+
+| Field | Meaning |
+|---|---|
+| `sampleFile as string` | `Sample File` |
+| `sampleName as string` | `Sample Name` |
+| `panel as string` | `Panel` |
+| `marker as string` | `Marker` |
+| `dye as string` | `Dye` |
+| `peaks as list of Peak` | one per number with a non-empty cell |
+| `fields as map of string to string` | every other column, by name |
+
+### `gmtable.SizedPeak`
+
+| Field | Meaning |
+|---|---|
+| `dye as string` | from `Dye/Sample Peak` |
+| `peak as int` | from `Dye/Sample Peak` |
+| `sizeStandard as bool` | `Dye/Sample Peak` ends in `*`: a size-standard peak |
+| `sampleFile as string` | `Sample File Name` |
+| `sampleName as string` | `Sample Name` |
+| `marker as string` | `Marker` |
+| `allele as string` | `Allele` |
+| `sizeBp as float` | `Size`, bp; -1.0 if empty |
+| `height as int` | `Height`, RFU; -1 if empty |
+| `area as float` | `Area` or `Area in Point`; -1.0 if empty |
+| `dataPoint as int` | `Data Point`; -1 if empty |
+| `offLadder as bool` | the allele is `OL` or `?` |
+| `fields as map of string to string` | every other column, by name |
+
+## OSIRIS reports (`osiris`)
+
+| Function | Returns | Does |
+|---|---|---|
+| `osiris.isReport(data)` | `bool` | an `OsirisAnalysisReport` root element in the first 1024 bytes |
+| `osiris.read(data)` | `osiris.Report` | decode an `.oar` or `.oer` report |
+| `osiris.open(path)` | `osiris.Report` | `read` of a file |
+| `osiris.texts(r, numbers)` | `list of string` | the texts of notices |
+| `osiris.typings(r)` | `list of genotf.Typing` | alleles per locus for each sample that is no ladder; disabled and off-ladder calls left out |
+
+### `osiris.Report`
+
+| Field | Meaning |
+|---|---|
+| `version as string` | `"2.16 for Linux"` |
+| `fullVersion as string` | `"OSIRIS 2.16 for Linux"`, `""` if absent |
+| `fileName as string` | the report's path when written |
+| `creationTime as int` | seconds since 1970, UTC |
+| `kit as string` | the marker set |
+| `ils as string` | the internal lane standard, `""` if absent |
+| `ilsChannel as int` | the ILS's channel |
+| `dyes as list of Dye` | the kit's channels and loci |
+| `samples as list of Sample` | the samples |
+| `notices as list of int` | notices about the folder |
+| `messages as map of int to Message` | every notice's message, by number |
+
+### `osiris.Dye`
+
+| Field | Meaning |
+|---|---|
+| `number as int` | the channel, from 1 |
+| `dye as string` | the dye's name, `""` if absent |
+| `loci as list of string` | its loci |
+
+### `osiris.Sample`
+
+| Field | Meaning |
+|---|---|
+| `name as string` | the sample file's name, no path or extension |
+| `sampleName as string` | the sample name, `""` if absent |
+| `type as string` | `"Sample"`, `"Ladder"`, `"+Control"`, `"-Control"`, `"Unknown"` |
+| `runStart as string` | the run's start, `""` if absent |
+| `positiveControl as string` | the positive control's name, else `""` |
+| `notices as list of int` | sample notices |
+| `ilsNotices as list of int` | ILS notices |
+| `channels as list of Channel` | channels with notices or artifacts |
+| `loci as list of Locus` | its loci |
+| `notes as string` | sample notes, `""` for none |
+
+### `osiris.Channel`
+
+| Field | Meaning |
+|---|---|
+| `number as int` | the channel, from 1 |
+| `notices as list of int` | channel notices |
+| `artifacts as list of Artifact` | flagged peaks |
+
+### `osiris.Locus`
+
+| Field | Meaning |
+|---|---|
+| `name as string` | the locus |
+| `notices as list of int` | locus notices |
+| `alleles as list of Allele` | the calls in force |
+| `edited as list of Allele` | calls edits replaced (`OldAllele`) |
+| `notes as string` | locus notes, `""` for none |
+
+### `osiris.Allele`
+
+| Field | Meaning |
+|---|---|
+| `id as int` | the peak's id |
+| `name as string` | the allele |
+| `sizeBp as float` | size, bp |
+| `meanBp as float` | size from the mean ladder; -1.0 if absent |
+| `height as int` | RFU, rounded |
+| `area as float` | peak area; -1.0 if absent |
+| `time as float` | seconds; -1.0 if absent |
+| `fit as float` | curve fit; -1.0 if absent |
+| `offLadder as string` | `"true"`, `"false"`, `"accepted"`, or `""` |
+| `count as int` | 2 for a homozygote's single peak, else 1 |
+| `disabled as bool` | disabled by a user |
+| `interLocus as string` | the adjacent locus of a call between two, else `""` |
+| `notices as list of int` | the call's notices |
+
+### `osiris.Artifact`
+
+| Field | Meaning |
+|---|---|
+| `id as int` | the peak's id |
+| `level as int` | highest notice priority, 1 most severe |
+| `height as int` | RFU, rounded |
+| `meanBp as float` | size, bp |
+| `area as float` | peak area; -1.0 if absent |
+| `time as float` | seconds |
+| `fit as float` | curve fit; -1.0 if absent |
+| `label as string` | its notices' texts, one per line |
+| `disabled as bool` | disabled by a user |
+| `notices as list of int` | its notices |
+| `calls as list of ArtifactCall` | the allele it is or resembles |
+
+### `osiris.ArtifactCall`
+
+| Field | Meaning |
+|---|---|
+| `name as string` | the allele name |
+| `offLadder as string` | `"true"`, `"false"`, `"accepted"`, or `""` |
+| `sizeBp as float` | size, bp |
+| `locus as string` | the locus |
+| `location as int` | 0 inside it, -1 left, 1 right |
+
+### `osiris.Message`
+
+| Field | Meaning |
+|---|---|
+| `number as int` | its number |
+| `text as string` | its text |
+| `name as string` | message-book name (`smStutter`), `""` if absent |
+| `hidden as bool` | hidden by OSIRIS |
+| `enabled as bool` | in force |
+| `critical as bool` | critical |
 
 ## Mac alias records (`macalias`)
 

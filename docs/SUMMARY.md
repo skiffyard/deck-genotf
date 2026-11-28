@@ -10,6 +10,8 @@
 - [Reading Genotyper documents](genotyper.md)
 - [Reading GeneScan documents](genescan.md)
 - [Reading GeneMapper projects](genemapper.md)
+- [Reading GeneMapper and Peak Scanner tables](gmtable.md)
+- [Reading OSIRIS reports](osiris.md)
 
 # Reference
 

@@ -6,11 +6,12 @@
 ## Scope
 
 Reading the analysis files of the Applied Biosystems™ fragment-analysis
-software family - Genotyper™ documents now; GeneScan™ projects, sample
-sheets and injection lists, and GeneMapper™ projects to come - into plain
-values. One deck for the family, one module per format, so a program that
-reads one format uses one namespace. The sample files themselves are ABIF,
-a published format with its own deck (`@deckyard/abif`). No writing.
+software family (Genotyper™ documents; GeneScan™ projects, sample sheets
+and injection lists; GeneMapper™ projects and the tables GeneMapper and
+Peak Scanner™ export) and the reports of NCBI's OSIRIS into plain values.
+One deck for the family, one module per format, so a program that reads
+one format uses one namespace. The sample files themselves are ABIF, a
+published format with its own deck (`@deckyard/abif`). No writing.
 
 ## Decisions
 
@@ -32,6 +33,19 @@ a published format with its own deck (`@deckyard/abif`). No writing.
   GeneScan results files), and get the categories of the lane's dye.
 - **Text is Mac OS Roman**, decoded with the `encoding` library's
   `"macintosh"` codec (Jennifer 0.28.0); the deck carries no table.
+  Exported tables are UTF-8, or Windows-1252 when not valid UTF-8 (what
+  GeneMapper on Windows writes); OSIRIS reports are UTF-8.
+- **Exported tables by column name.** Columns depend on the table
+  settings and the version, so `gmtable` finds every column by its header
+  name; numbered columns become one peak per number, unknown columns stay
+  text in `fields`. Off-ladder (`OL`) and no-bin (`?`) alleles are kept
+  and flagged, not dropped; empty numbers are -1.
+- **OSIRIS through the core `xml` library.** The report is the schema
+  `OsirisAnalysisReport-2.0.xsd`; notices are message numbers, checked
+  against the report's messages.
+- **Profiles without the dependency.** `typings` returns `genotf.Typing`,
+  plain locus -> alleles maps in `@deckyard/forensicgenetics`' mixture
+  shape; the conversion is documented, so the deck does not depend on it.
 - **Aliases by Apple's layout**, with a fallback for records the layout
   does not fit (Windows ports): the full path found by its extra.
 
@@ -40,7 +54,10 @@ a published format with its own deck (`@deckyard/abif`). No writing.
 `Error{kind: "genotf"}` for bytes that are not the format asked for and for
 alias records that are not there, and for a record whose data runs past its
 end or holds a NaN or infinite number. Problems inside a Genotyper document
-that leave the records intact are data (`Document.issues`), not errors.
+that leave the records intact are data (`Document.issues`), not errors. A
+table or report that breaks its layout (a ragged row, a number that is
+none, a missing required element, a notice without its message) fails
+whole with the same kind; `xml`'s `"limit"` passes through.
 
 ## Security and limits
 
@@ -64,6 +81,15 @@ damaged lane, a results table. No vendor or user files are in the
 repository. With `GENOTF_SAMPLES` naming a folder of the Genotyper 3.7
 tutorial documents, a further test checks them.
 
+The `gmtable` overlay builds tables with the column layouts of real
+exports (GeneMapper ID-X with trailing tabs, columns in another order,
+a reduced table, sizing tables of GeneMapper and Peak Scanner with
+size-standard marks) and reads three GeneMapper 4 Genotypes tables of
+anemonefish microsatellites in `testdata/gmtable` (MIT, see its README).
+The `osiris` overlay reads reports laid out as OSIRIS 2.16's writer code
+lays them out, with invented values; no OSIRIS report is published with
+its sources.
+
 Checked outside the suite: the 7 Genotyper tutorial documents and the
 GeneMapper ID-X example project, and real documents of each kind, whose
 results agree with what other readers and the documents' own tables show.
@@ -73,7 +99,7 @@ results agree with what other readers and the documents' own tables show.
 - Macro step parameters, the statistics record and the trailer are not
   decoded; several fixed fields are unknown.
 - `genescan` needs `@deckyard/abif` 0.3.0 (lenient parsing) and
-  `genemapper` needs `@mplx/javaser`; until both are released, `vendor/`
+  `genemapper` needs `@skiffyard/javaser`; until both are released, `vendor/`
   is filled from the sibling checkouts by hand and CI cannot fetch them.
 - GeneScan projects: only the sample files are read; panels, analysis
   parameters and the size standard are user-defined structures not
@@ -83,10 +109,17 @@ results agree with what other readers and the documents' own tables show.
   versions (headers `GeneMapper1.200` and `4.000`) and could move in
   others.
 
+- `gmtable`: Peak Scanner Cloud's column names (`Dye, Sample Peak`,
+  `Area (Data Point)`) are taken from a third-party importer, not from
+  files. Quality flag values are not interpreted.
+- `osiris`: checked against OSIRIS's schema and source, not against
+  report files; lab settings, QC values, reviews and acceptances are not
+  read.
+
 ## Dependencies on decks
 
 `@deckyard/abif` `^0.3.0` (the lenient parse) for `genescan`;
-`@mplx/javaser` `^0.1.0` for `genemapper`. `genemapper` reads the
+`@skiffyard/javaser` `^0.1.0` for `genemapper`. `genemapper` reads the
 `javaser.Stream` tables directly instead of calling accessors per node:
 each call into a module rebuilds a `Stream` argument (about 9 ms for a
 38,000-node project).
