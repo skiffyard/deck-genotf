@@ -10,7 +10,7 @@ rules. `genescan` opens them with `@deckyard/abif`'s lenient parse and
 decodes what is inside.
 
 ```jennifer
-import "@mplx/genotf/genescan.j" as genescan;
+import "@skiffyard/genotf/genescan.j" as genescan;
 
 def data as bytes init fs.readBytes("SS-280100 15.22");
 io.printf("%s\n", genescan.kindOf($data));   # "sample-sheet"

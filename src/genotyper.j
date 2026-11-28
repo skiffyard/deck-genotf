@@ -19,7 +19,7 @@
  *
  * @module genotyper
  * @example
- *   import "@mplx/genotf/genotyper.j" as genotyper;
+ *   import "@skiffyard/genotf/genotyper.j" as genotyper;
  *
  *   def doc as genotyper.Document init genotyper.open("LOH Template & Samples.gta");
  *   for (def lane in $doc.lanes) {

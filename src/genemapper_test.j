@@ -85,7 +85,7 @@ func testOpen() {
 
 func testACorruptByteThrowsNoRuntimeError() {
     # any byte set to 0x00 or 0xFF: the project reads, or the error is the
-    # module's kind or `@mplx/javaser`'s, never a runtime error (a huge or
+    # module's kind or `@skiffyard/javaser`'s, never a runtime error (a huge or
     # non-finite double used to reach math.round)
     def d as bytes init fixture();
     for (def i in 0..len($d)) {

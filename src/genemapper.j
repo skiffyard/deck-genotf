@@ -7,7 +7,7 @@
  * per sample and marker the allele calls with their sizes and peak
  * heights, the edit history (calls a user deleted or added) and the peaks
  * the caller dropped. A project is a 64-byte `GeneMapper...` header and a
- * Java serialization stream, decoded with `@mplx/javaser`; GeneMapper's
+ * Java serialization stream, decoded with `@skiffyard/javaser`; GeneMapper's
  * classes are Externalizable, and the positions of their data were worked
  * out from projects (the format is unpublished).
  *
@@ -18,12 +18,12 @@
  * size (two doubles), [6] its `Peak`, [8] operation, [12] status; `Peak`
  * [0] the third double is the height.
  *
- * Every failure is `Error{kind: "genotf"}`, except what `@mplx/javaser`
+ * Every failure is `Error{kind: "genotf"}`, except what `@skiffyard/javaser`
  * throws for a broken stream (kind "javaser" or "limit").
  *
  * @module genemapper
  * @example
- *   import "@mplx/genotf/genemapper.j" as genemapper;
+ *   import "@skiffyard/genotf/genemapper.j" as genemapper;
  *
  *   def p as genemapper.Project init genemapper.open("Reference Profile Project.ser");
  *   for (def s in $p.samples) {
@@ -39,7 +39,7 @@ use lists;
 use maps;
 use math;
 
-import "@mplx/javaser/" as javaser;
+import "@skiffyard/javaser/" as javaser;
 
 def const CLASS_PREFIX as string init "com.apldbio.ifa.BusinessLogic.";
 
@@ -132,7 +132,7 @@ export func isProject(data as bytes) {
  *
  * @param data {bytes} the project
  * @return {Project} its samples, markers and alleles
- * @throws {Error} kind "genotf" when the bytes are no GeneMapper project; what `@mplx/javaser` throws for a broken stream
+ * @throws {Error} kind "genotf" when the bytes are no GeneMapper project; what `@skiffyard/javaser` throws for a broken stream
  * @example
  *   def p as genemapper.Project init genemapper.read(fs.readBytes("project.ser"));
  */

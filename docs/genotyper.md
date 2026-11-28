@@ -4,7 +4,7 @@
 # Reading Genotyper documents
 
 ```jennifer
-import "@mplx/genotf/genotyper.j" as genotyper;
+import "@skiffyard/genotf/genotyper.j" as genotyper;
 
 def doc as genotyper.Document init genotyper.open("Trisomy Template & Samples.gta");
 ```

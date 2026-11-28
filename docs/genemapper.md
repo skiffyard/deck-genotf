@@ -5,11 +5,11 @@
 
 A GeneMapper™ project file (`.ser`) is a 64-byte header naming the
 program and its format version, then a Java serialization stream of
-GeneMapper's classes. `genemapper` decodes the stream with `@mplx/javaser`
+GeneMapper's classes. `genemapper` decodes the stream with `@skiffyard/javaser`
 and reads the samples, markers and alleles out of it.
 
 ```jennifer
-import "@mplx/genotf/genemapper.j" as genemapper;
+import "@skiffyard/genotf/genemapper.j" as genemapper;
 
 def p as genemapper.Project init genemapper.open("Reference Profile Project.ser");
 io.printf("%s: %s, %d samples\n", $p.header, $p.name, len($p.samples));
@@ -54,4 +54,4 @@ Read them with [`@deckyard/abif`](https://github.com/deckyard/deck-abif):
 ## What is not read
 
 Panels and bins, analysis methods, quality metrics and the traces are in
-the stream too; `@mplx/javaser`'s `dump` shows them for exploring.
+the stream too; `@skiffyard/javaser`'s `dump` shows them for exploring.

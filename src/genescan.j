@@ -24,7 +24,7 @@
  *
  * @module genescan
  * @example
- *   import "@mplx/genotf/genescan.j" as genescan;
+ *   import "@skiffyard/genotf/genescan.j" as genescan;
  *
  *   def sheet as genescan.Sheet init genescan.readSheet(fs.readBytes("SS-280100 15.22"));
  *   io.printf("%v\n", $sheet.codes);

@@ -25,7 +25,7 @@
  *
  * @module macalias
  * @example
- *   import "@mplx/genotf/macalias.j" as macalias;
+ *   import "@skiffyard/genotf/macalias.j" as macalias;
  *
  *   def a as macalias.Alias init macalias.read($data, $at);
  *   io.printf("%s (%s)\n", $a.fileName, $a.path);

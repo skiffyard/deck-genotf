@@ -1,5 +1,5 @@
 [package]
-name = "@mplx/genotf"
+name = "@skiffyard/genotf"
 version = "0.1.0"
 description = "Read genotyping file formats of the Applied Biosystems™ fragment-analysis software family: Genotyper™ documents (.gta) with categories, dye lanes, peaks, allele labels and results tables"
 license = "LGPL-3.0-only"
@@ -16,15 +16,15 @@ keywords = [
 ]
 
 [package.urls]
-deck = "https://raw.githubusercontent.com/mplx/deck-genotf/main/deck.toml"
-homepage = "https://github.com/mplx/deck-genotf"
-manual = "https://mplx.github.io/deck-genotf/"
+deck = "https://raw.githubusercontent.com/skiffyard/deck-genotf/main/deck.toml"
+homepage = "https://github.com/skiffyard/deck-genotf"
+manual = "https://skiffyard.github.io/deck-genotf/"
 
 [engines]
 jennifer = ">=0.28.0"
 
 # @deckyard/abif: GeneScan documents and sample files (ABIF; 0.3.0 for the
-# lenient parse). @mplx/javaser: GeneMapper projects (Java serialization).
+# lenient parse). @skiffyard/javaser: GeneMapper projects (Java serialization).
 [decks]
 "@deckyard/abif" = "^0.3.0"
-"@mplx/javaser" = "^0.1.0"
+"@skiffyard/javaser" = "^0.2.0"
