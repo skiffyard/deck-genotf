@@ -16,9 +16,8 @@
  * | `macalias.j` | classic Mac OS alias records, which those documents use to name their sample files |
  *
  * This entry module tells the formats apart. Sample files themselves are
- * ABIF, read by `@deckyard/abif`. The Applied Biosystems formats are
- * unpublished; their layouts are documented in the deck's guides as far
- * as they are known. OSIRIS reports follow NCBI's published schema.
+ * ABIF, read by `@deckyard/abif`. The Genotyper format is documented in
+ * the deck's guide `docs/genotyper-format.md`.
  *
  * Applied Biosystems, ABI PRISM, Genotyper, GeneScan, GeneMapper and Peak
  * Scanner are trademarks of Thermo Fisher Scientific Inc. or its

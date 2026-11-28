@@ -6,8 +6,8 @@
  * Genotyper(TM) documents (`.gta`, Genotyper 3.x for classic Mac OS and
  * Windows): the categories (markers and allele bins), every dye lane with
  * its peak table and labels, the labelled peaks as allele calls, and the
- * results table as Genotyper displayed it. The format is unpublished; the
- * layout read here is described in the deck's format guide.
+ * results table as Genotyper displayed it. The format is documented in
+ * the deck's guide `docs/genotyper-format.md`.
  *
  * A document is a tree of records: `00 02`, a class number, a length, the
  * class name on first use, the body and its child records. A back-reference

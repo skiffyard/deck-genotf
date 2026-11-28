@@ -8,8 +8,7 @@
  * heights, the edit history (calls a user deleted or added) and the peaks
  * the caller dropped. A project is a 64-byte `GeneMapper...` header and a
  * Java serialization stream, decoded with `@skiffyard/javaser`; GeneMapper's
- * classes are Externalizable, and the positions of their data were worked
- * out from projects (the format is unpublished).
+ * classes are Externalizable.
  *
  * What is read, as positions in each object's custom data: `Sample` [1]
  * file, [4] name, [5] panel; `MarkerResult` [1] marker, [5] the calls in

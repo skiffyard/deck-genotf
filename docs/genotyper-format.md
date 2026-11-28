@@ -3,10 +3,9 @@
 
 # The Genotyper format
 
-Genotyper™ 3.x wrote its documents in a format of its own that was never
-published. This page describes what `genotyper.j` reads, as worked out from
-the Genotyper 3.6 / 3.7 tutorial documents and real documents written on
-Mac OS and Windows. Fields marked unknown are skipped.
+Genotyper™ 3.x wrote its documents in a format of its own. This page
+describes what `genotyper.j` reads from Genotyper 3.6 / 3.7 documents
+written on Mac OS and Windows. Fields marked unknown are skipped.
 
 ## Layout
 

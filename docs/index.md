@@ -21,11 +21,9 @@ This deck is part of [Skiffyard](https://github.com/skiffyard), small community 
 - **OSIRIS reports** (`.oar`, `.oer`): the analysis reports of NCBI's
   public-domain OSIRIS, with allele calls, artifacts and notices.
 
-The sample files these programs analyse are ABIF, a publicly documented
-format read by `@deckyard/abif`. The Applied Biosystems formats here are
-not published; what this deck reads was worked out from example and real
-files and is described in [the Genotyper format](genotyper-format.md).
-OSIRIS publishes its report schema.
+The sample files these programs analyse are ABIF, read by
+`@deckyard/abif`. The Genotyper format is documented in
+[the Genotyper format](genotyper-format.md).
 
 Genotyper and GeneScan are discontinued: GeneMapper replaced them in the
 early 2000s, and no new documents of theirs are expected. The `genotyper`

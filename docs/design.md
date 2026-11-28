@@ -105,9 +105,8 @@ results agree with what other readers and the documents' own tables show.
   parameters and the size standard are user-defined structures not
   decoded.
 - GeneMapper: only the fields listed in the module are read; positions in
-  custom data were worked out from GeneMapper ID-X projects of two
-  versions (headers `GeneMapper1.200` and `4.000`) and could move in
-  others.
+  custom data are those of GeneMapper ID-X projects with the headers
+  `GeneMapper1.200` and `4.000`, and could move in other versions.
 
 - `gmtable`: Peak Scanner Cloud's column names (`Dye, Sample Peak`,
   `Area (Data Point)`) are taken from a third-party importer, not from

@@ -18,9 +18,9 @@ reports (`.oar`, `.oer`) of NCBI's public-domain
 
 This deck is part of [Skiffyard](https://github.com/skiffyard), small community decks for [Jennifer](https://jennifer-lang.dev/).
 
-The Applied Biosystems formats are unpublished; what the deck reads is
-documented in its guides. Sample files are ABIF, a publicly documented
-format read by [`@deckyard/abif`](https://github.com/deckyard/deck-abif): `.fsa`, and
+The Genotyper format is documented in
+[the Genotyper format](https://skiffyard.github.io/deck-genotf/genotyper-format.html)
+guide. Sample files are ABIF, read by [`@deckyard/abif`](https://github.com/deckyard/deck-abif): `.fsa`, and
 `.hid` only where its traces and peak tables are plain (element type 4);
 the encrypted `.hid` data (types 28 to 34) is not readable.
 
