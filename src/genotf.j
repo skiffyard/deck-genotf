@@ -10,25 +10,45 @@
  * | --- | --- |
  * | `genotyper.j` | Genotyper(TM) documents (`.gta`): categories, dye lanes, peaks, allele labels, results tables |
  * | `genescan.j` | GeneScan(TM) / 310 Data Collection documents: sample sheets, injection lists, projects (via `@deckyard/abif`) |
- * | `genemapper.j` | GeneMapper(TM) projects (`.ser`): samples, markers, allele calls, edit history (via `@mplx/javaser`) |
+ * | `genemapper.j` | GeneMapper(TM) projects (`.ser`): samples, markers, allele calls, edit history (via `@skiffyard/javaser`) |
+ * | `gmtable.j` | tables exported from GeneMapper and Peak Scanner(TM): genotypes and sizing tables, read by column name |
+ * | `osiris.j` | NCBI OSIRIS analysis reports (`.oar`, `.oer`): samples, loci, allele calls, artifacts, notices |
  * | `macalias.j` | classic Mac OS alias records, which those documents use to name their sample files |
  *
  * This entry module tells the formats apart. Sample files themselves are
- * ABIF, read by `@deckyard/abif`. The formats here are unpublished; their
- * layouts are documented in the deck's guides as far as they are known.
+ * ABIF, read by `@deckyard/abif`. The Applied Biosystems formats are
+ * unpublished; their layouts are documented in the deck's guides as far
+ * as they are known. OSIRIS reports follow NCBI's published schema.
  *
- * Applied Biosystems, ABI PRISM, Genotyper, GeneScan and GeneMapper are trademarks of
- * Thermo Fisher Scientific Inc. or its subsidiaries. This deck is an
+ * Applied Biosystems, ABI PRISM, Genotyper, GeneScan, GeneMapper and Peak
+ * Scanner are trademarks of Thermo Fisher Scientific Inc. or its
+ * subsidiaries. This deck is an
  * independent project, not affiliated with, sponsored or endorsed by
  * Thermo Fisher Scientific.
  *
  * @module genotf
  * @example
- *   import "@mplx/genotf/" as genotf;
+ *   import "@skiffyard/genotf/" as genotf;
  *
  *   io.printf("%s\n", genotf.formatOf(fs.readBytes("GTU000019M")));   # "genotyper"
  */
 use encoding;
+
+/**
+ * The alleles one sample file shows, per locus: what `gmtable.typings` and
+ * `osiris.typings` return. `loci` has the shape of
+ * `@deckyard/forensicgenetics`' `Mixture.loci`; a locus with one allele is
+ * a homozygote, or a dropout, as the caller judges.
+ *
+ * @field sample {string} the sample's name
+ * @field file {string} its sample file, `""` when the source names none
+ * @field loci {map of string to list of string} locus -> its allele names, first-seen order, no repeats; loci without alleles are left out
+ */
+export def struct Typing {
+    sample as string,
+    file as string,
+    loci as map of string to list of string
+};
 
 /**
  * What a file is, from its first bytes: `"genotyper"` (a Genotyper
