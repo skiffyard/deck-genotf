@@ -21,7 +21,7 @@ homepage = "https://github.com/skiffyard/deck-genotf"
 manual = "https://skiffyard.github.io/deck-genotf/"
 
 [engines]
-jennifer = ">=0.28.0"
+jennifer = ">=0.29.0"
 
 # @deckyard/abif: GeneScan documents and sample files (ABIF; 0.3.0 for the
 # lenient parse). @skiffyard/javaser: GeneMapper projects (Java serialization).

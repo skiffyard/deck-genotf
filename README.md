@@ -56,7 +56,7 @@ for (def lane in $doc.lanes) {
 
 ## Requirements
 
-Jennifer 0.28.0 or newer (the `encoding` library's Mac OS Roman codec),
+Jennifer 0.29.0 or newer (the `encoding` library's Mac OS Roman codec),
 and the decks `@deckyard/abif` 0.3.0 and `@skiffyard/javaser` 0.2.0, which `jvc`
 installs. Pure computation: no network, no capabilities.
 

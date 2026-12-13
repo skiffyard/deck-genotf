@@ -125,5 +125,6 @@ each call into a module rebuilds a `Stream` argument (about 9 ms for a
 
 ## Dependencies on the interpreter
 
-`>=0.28.0`, for `encoding`'s `"macintosh"` codec (M29). Pure computation;
-no capabilities.
+`>=0.29.0`: `encoding`'s `"macintosh"` codec (0.28.0), and
+`compress.packWith` in the fixture generator. Pure computation; no
+capabilities.
