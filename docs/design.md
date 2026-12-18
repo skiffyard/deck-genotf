@@ -99,8 +99,8 @@ results agree with what other readers and the documents' own tables show.
 - Macro step parameters, the statistics record and the trailer are not
   decoded; several fixed fields are unknown.
 - `genescan` needs `@deckyard/abif` 0.3.0 (lenient parsing) and
-  `genemapper` needs `@skiffyard/javaser`; until both are released, `vendor/`
-  is filled from the sibling checkouts by hand and CI cannot fetch them.
+  `genemapper` needs `@skiffyard/javaser`; `tools/vendor-deps.sh` fetches
+  both in CI.
 - GeneScan projects: only the sample files are read; panels, analysis
   parameters and the size standard are user-defined structures not
   decoded.
@@ -118,10 +118,8 @@ results agree with what other readers and the documents' own tables show.
 ## Dependencies on decks
 
 `@deckyard/abif` `^0.3.0` (the lenient parse) for `genescan`;
-`@skiffyard/javaser` `^0.1.0` for `genemapper`. `genemapper` reads the
-`javaser.Stream` tables directly instead of calling accessors per node:
-each call into a module rebuilds a `Stream` argument (about 9 ms for a
-38,000-node project).
+`@skiffyard/javaser` `^0.2.0` for `genemapper`, which reads the
+`javaser.Stream` tables directly instead of calling accessors per node.
 
 ## Dependencies on the interpreter
 
