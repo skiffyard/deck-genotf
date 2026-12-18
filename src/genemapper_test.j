@@ -14,7 +14,19 @@
 use compress;
 use testing;
 
-def const PROJECT_FIXTURE as string init "H4sIAAAAAAAC/5SVz08bRxTHv2vWYChyLYqqIhV1VdEfqtrVWkDVS1WMbYFVcBE2akgiWRN7MAvr3WFmwAuHCO65JLccIkXKNeKWc1AuyTlSlGvyB0T5F6LdNcbeNTZ+B2tm/ObN533fm9kVatN1whjlC7phGBjWnn9CvKkCUAXHT1WnoRNm1e6Zjm7uEH35UJg2FWLNqZtVfYM7e7QqAQCAMgm4zN87JjFZpkJqLQ+JUUmFpFxwfLNHjoh+KE1Lz3BOjtdMId2zt7OPX5MnI1AKUIV5Ql0GIOYHiwmOuf4gJdJgFu3mSABIAlAkkhkjXQl89B1BJOaMlv3R46dlaf/wuEQi2KllJBIbxKZW5SjdVBQmOH7vj5WxiXUsTLFJqw6vRWUaGSaEOLRkrxAHuA8VAPw5XNZeuZLvt/6HrBO+T/l1RyQk1Mx6fs2fKKxX/AHlyVgWDZdHBaBKKLe8aJ4QU35fiANLL5sNKiRpsJ+/e/dGKb2kMa8t4jaxHeFyJK8aKEck3d07U/7dljMj7aoDAFwAkEit5rc2C6VyIVvJF1cKxXwz9c/n8+mTjyvnS2UAAATHjwP6nJL9bvpfASQBxBGypUcXnVO4TOKXqzuprRZyWiCHliWWZdp1LWPVHW7K3UZzHJcW6KNIjGU5JZLWXF/1b9uybQeyeb8zoaS9te870tw6BQD4vrN9yB8aIXJvww9RKG9Zc10WtgBx6rJnxnLzpfT84l+RtlGCle6EYunFG2Q08Td79n5i6c7TXhkpkYweaENlFGnsEOGfgwk/tE6+e0PC/y+GIewE8ob69UAS6lYpv9lMAd1InrPBJFI5alFJtf8Y5USajt2z+wKnWqTag4q5MFCqNtft05tJVUZIKhYlZm5gfrDRzk/A18tGulKk9azklvcN8BzGL1/4ZJHWtVcvtKxjS+5Y3n9f+S+8N5rseGeTA9/cTj1aV8EbTkduQXtr2FopfBkA0daEs8gHAAA=";
+def const PROJECT_FIXTURE as string init
+    "H4sIAAAAAAAC/5SVz08bRxTHv2vWYChyLYqqIhV1VdEfqtrVWkDVS1WMbYFVcBE2akgiWRN7MAvr3WFmwAuHCO65" +
+    "JLccIkXKNeKWc1AuyTlSlGvyB0T5F6LdNcbeNTZ+B2tm/ObN533fm9kVatN1whjlC7phGBjWnn9CvKkCUAXHT1Wn" +
+    "oRNm1e6Zjm7uEH35UJg2FWLNqZtVfYM7e7QqAQCAMgm4zN87JjFZpkJqLQ+JUUmFpFxwfLNHjoh+KE1Lz3BOjtdM" +
+    "Id2zt7OPX5MnI1AKUIV5Ql0GIOYHiwmOuf4gJdJgFu3mSABIAlAkkhkjXQl89B1BJOaMlv3R46dlaf/wuEQi2Kll" +
+    "JBIbxKZW5SjdVBQmOH7vj5WxiXUsTLFJqw6vRWUaGSaEOLRkrxAHuA8VAPw5XNZeuZLvt/6HrBO+T/l1RyQk1Mx6" +
+    "fs2fKKxX/AHlyVgWDZdHBaBKKLe8aJ4QU35fiANLL5sNKiRpsJ+/e/dGKb2kMa8t4jaxHeFyJK8aKEck3d07U/7d" +
+    "ljMj7aoDAFwAkEit5rc2C6VyIVvJF1cKxXwz9c/n8+mTjyvnS2UAAATHjwP6nJL9bvpfASQBxBGypUcXnVO4TOKX" +
+    "qzuprRZyWiCHliWWZdp1LWPVHW7K3UZzHJcW6KNIjGU5JZLWXF/1b9uybQeyeb8zoaS9te870tw6BQD4vrN9yB8a" +
+    "IXJvww9RKG9Zc10WtgBx6rJnxnLzpfT84l+RtlGCle6EYunFG2Q08Td79n5i6c7TXhkpkYweaENlFGnsEOGfgwk/" +
+    "tE6+e0PC/y+GIewE8ob69UAS6lYpv9lMAd1InrPBJFI5alFJtf8Y5USajt2z+wKnWqTag4q5MFCqNtft05tJVUZI" +
+    "KhYlZm5gfrDRzk/A18tGulKk9azklvcN8BzGL1/4ZJHWtVcvtKxjS+5Y3n9f+S+8N5rseGeTA9/cTj1aV8EbTkdu" +
+    "QXtr2FopfBkA0daEs8gHAAA=";
 
 /**
  * The fixture project's bytes.
@@ -86,7 +98,7 @@ func testOpen() {
 func testACorruptByteThrowsNoRuntimeError() {
     # any byte set to 0x00 or 0xFF: the project reads, or the error is the
     # module's kind or `@skiffyard/javaser`'s, never a runtime error (a huge or
-    # non-finite double used to reach math.round)
+    # non-finite double must not reach math.round)
     def d as bytes init fixture();
     for (def i in 0..len($d)) {
         for (def v in [0, 127, 255]) {
