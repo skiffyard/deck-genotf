@@ -119,7 +119,8 @@ def const ANALYSIS as string init '<OsirisAnalysisReport>
             <Width>0.39</Width>
             <Time>2101.25</Time>
             <Fit>0.97</Fit>
-            <Label>Partial Pullup from Primary Channel 2&#10;Signal is Possible Off-Ladder Allele</Label>
+            <Label>Partial Pullup from Primary Channel 2&#10;' +
+    'Signal is Possible Off-Ladder Allele</Label>
             <MessageNumber>4</MessageNumber>
             <MessageNumber>5</MessageNumber>
             <Allele>
@@ -300,7 +301,8 @@ def const EDITED as string init '<?xml version="1.0" encoding="UTF-8"?>
     <CreationTime>1764000000</CreationTime>
     <MarkerSet>TestKit</MarkerSet>
     <ILSchannelNr>4</ILSchannelNr>
-    <Channel><ChannelNr>1</ChannelNr><ChannelName>6-FAM</ChannelName><LocusName>D3S1358</LocusName></Channel>
+    <Channel><ChannelNr>1</ChannelNr><ChannelName>6-FAM</ChannelName>' +
+    '<LocusName>D3S1358</LocusName></Channel>
     <Channel><ChannelNr>2</ChannelNr><LocusName>AMEL</LocusName></Channel>
     <Channel><ChannelNr>3</ChannelNr></Channel>
   </Heading>
@@ -319,7 +321,8 @@ def const EDITED as string init '<?xml version="1.0" encoding="UTF-8"?>
           <OffLadder>true</OffLadder><Disabled>true</Disabled>
         </Allele>
         <OldAllele>
-          <Id>213</Id><Name>16</Name><BPS>118.31</BPS><RFU>1523</RFU><MessageNumber>3</MessageNumber>
+          <Id>213</Id><Name>16</Name><BPS>118.31</BPS><RFU>1523</RFU>' +
+    '<MessageNumber>3</MessageNumber>
         </OldAllele>
         <Notes><Text>call edited after review</Text><Update>1764100000</Update></Notes>
       </Locus>

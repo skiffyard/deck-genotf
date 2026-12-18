@@ -373,9 +373,15 @@ func testAReducedTable() {
     testing.assertEqual($gs[0].sampleName, "mix1");
     testing.assertEqual($gs[0].sampleFile, "");
     testing.assertEqual(len($gs[0].peaks), 4);
-    testing.assertEqual(
-        $gs[0].peaks[3],
-        Peak{allele: "23", sizeBp: -1.0, height: 1009, area: -1.0, dataPoint: -1, offLadder: false});
+    def unsized as Peak init Peak{
+        allele: "23",
+        sizeBp: -1.0,
+        height: 1009,
+        area: -1.0,
+        dataPoint: -1,
+        offLadder: false
+    };
+    testing.assertEqual($gs[0].peaks[3], $unsized);
     testing.assertEqual($gs[1].fields, {"ADO": "false"});
     def ty as list of genotf.Typing init typings($gs);
     testing.assertEqual(
@@ -575,7 +581,8 @@ func testTheRealExports() {
         return null;
     }
     # GeneMapper 4 (2009), every line ended by a tab, `?` for peaks in no bin
-    def gs as list of Genotype init genotypes(open("testdata/gmtable/AFG16_PRBI_Genotypes_090724.txt"));
+    def gs as list of Genotype init genotypes(open("testdata/gmtable/" +
+        "AFG16_PRBI_Genotypes_090724.txt"));
     testing.assertEqual(len($gs), 64);
     testing.assertEqual(
         $gs[0].peaks[0],
