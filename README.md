@@ -38,8 +38,8 @@ is current; its project format may still change with new versions.
 jvc add @skiffyard/genotf
 ```
 
-This vendors the deck to `vendor/<scope>/genotf/`. Without `jvc`, unpack the
-`src/` subtree of a release archive (`<scope>-genotf-<version>.tar.gz`) there.
+This vendors the deck to `vendor/skiffyard/genotf/`. Without `jvc`, unpack the
+`src/` subtree of a release archive (`skiffyard-genotf-<version>.tar.gz`) there.
 
 ## Usage
 
@@ -56,7 +56,7 @@ for (def lane in $doc.lanes) {
 
 ## Requirements
 
-Jennifer 0.29.0 or newer (the `encoding` library's Mac OS Roman codec),
+Jennifer 0.29.0 or newer (`compress.packWith` in the fixture generator),
 and the decks `@deckyard/abif` 0.3.0 and `@skiffyard/javaser` 0.2.0, which `jvc`
 installs. Pure computation: no network, no capabilities.
 

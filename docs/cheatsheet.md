@@ -17,7 +17,7 @@ import "@skiffyard/genotf/macalias.j" as macalias;
 ```
 
 Every failure is `Error{kind: "genotf"}`, except what the dependencies throw
-for broken input: `@deckyard/abif` (kind `"abif"`) under `genescan`,
+for broken input: `@deckyard/abif` (kind `"abif"` or `"limit"`) under `genescan`,
 `@skiffyard/javaser` (kind `"javaser"` or `"limit"`) under `genemapper`, and
 `xml`'s `"limit"` under `osiris`.
 
