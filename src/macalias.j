@@ -43,8 +43,10 @@ export def const FIXED_SIZE as int init 150;
  * @field size {int} the record's size in bytes
  * @field kind {int} 0 for a file, 1 for a folder
  * @field volume {string} the volume's name
- * @field fileName {string} the target's name; leading control characters removed (classic Mac names may begin with one)
- * @field fileType {string} the target's file type, four characters (`RSLT`, `FSAm`); `""` when not text
+ * @field fileName {string} the target's name; leading control characters removed (classic Mac names
+ *   may begin with one)
+ * @field fileType {string} the target's file type, four characters (`RSLT`, `FSAm`); `""` when not
+ *   text
  * @field creator {string} the target's creator code, four characters (`ABI2`); `""` when not text
  * @field folder {string} the parent folder's name (extra type 0); `""` without it
  * @field path {string} the full path, folders separated by `:` (extra type 2); `""` without it
@@ -70,7 +72,7 @@ export def struct Alias {
  * @param at {int} the position
  * @return {bool} whether an alias record starts there
  */
-export func isAlias(data as bytes, at as int) {
+export func isAlias(data as bytes, at as int) as bool {
     return orderAt($data, $at) != "";
 }
 
@@ -84,7 +86,7 @@ export func isAlias(data as bytes, at as int) {
  * @example
  *   def a as macalias.Alias init macalias.read($data, $at);
  */
-export func read(data as bytes, at as int) {
+export func read(data as bytes, at as int) as Alias {
     def order as string init orderAt($data, $at);
     if ($order == "") {
         throw Error{kind: "genotf", message: io.sprintf("no Mac alias record at byte %d", $at)};
@@ -123,7 +125,7 @@ export func read(data as bytes, at as int) {
  * @param stop {int} where to stop
  * @return {string} the path, `""` when none is found
  */
-export func findPath(data as bytes, from as int, stop as int) {
+export func findPath(data as bytes, from as int, stop as int) as string {
     def found as string init "";
     for (def k in $from..$stop - 4) {
         if ($data[$k] != 0 or $data[$k + 1] != 2) {

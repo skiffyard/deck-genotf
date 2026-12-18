@@ -69,8 +69,10 @@ def const PEAK_COLUMNS as list of string init [
 /**
  * An exported table, as text.
  *
- * @field kind {string} `"genotypes"` (a `Marker` and an `Allele 1` column), `"sizing"` (a `Dye/Sample Peak` column), or `""`
- * @field columns {list of string} the header names, file order; a trailing empty name (the tab GeneMapper ends each line with) is dropped
+ * @field kind {string} `"genotypes"` (a `Marker` and an `Allele 1` column), `"sizing"` (a
+ *   `Dye/Sample Peak` column), or `""`
+ * @field columns {list of string} the header names, file order; a trailing empty name (the tab
+ *   GeneMapper ends each line with) is dropped
  * @field rows {list of list of string} the cells, one list per row, one cell per column, unquoted
  */
 export def struct Table {
@@ -125,7 +127,8 @@ export def struct Genotype {
  *
  * @field dye {string} the dye letter, from `Dye/Sample Peak`
  * @field peak {int} the peak's number in its dye, from `Dye/Sample Peak`
- * @field sizeStandard {bool} whether the peak is one the size standard was matched to (`Dye/Sample Peak` ends in `*`: `"R,1     *"`)
+ * @field sizeStandard {bool} whether the peak is one the size standard was matched to
+ *   (`Dye/Sample Peak` ends in `*`: `"R,1     *"`)
  * @field sampleFile {string} the sample file, `""` without the column
  * @field sampleName {string} the sample name, `""` without the column
  * @field marker {string} the marker, `""` when the peak is in none or without the column
@@ -158,11 +161,12 @@ export def struct SizedPeak {
  *
  * @param data {bytes} the file's bytes
  * @return {Table} its header and cells
- * @throws {Error} kind "genotf" for no header, an empty or duplicate column name, or a row whose cell count differs from the header's
+ * @throws {Error} kind "genotf" for no header, an empty or duplicate column name, or a row whose
+ *   cell count differs from the header's
  * @example
  *   def t as gmtable.Table init gmtable.read(fs.readBytes("export.txt"));
  */
-export func read(data as bytes) {
+export func read(data as bytes) as Table {
     def lines as list of string init linesOf(textOf($data));
     if (len($lines) == 0 or $lines[0] == "") {
         fail("no header row");
@@ -209,7 +213,7 @@ export func read(data as bytes) {
  * @return {Table} its header and cells
  * @throws {Error} kind "genotf" as `read`
  */
-export func open(path as string) {
+export func open(path as string) as Table {
     return read(fs.readBytes($path));
 }
 
@@ -222,7 +226,7 @@ export func open(path as string) {
  * @return {string} the cell
  * @throws {Error} kind "genotf" when the table has no such column or row
  */
-export func cell(t as Table, row as int, name as string) {
+export func cell(t as Table, row as int, name as string) as string {
     def j as int init lists.indexOf($t.columns, $name);
     if ($j < 0) {
         fail("no column '{$name}'");
@@ -242,7 +246,7 @@ export func cell(t as Table, row as int, name as string) {
  * @example
  *   def gs as list of gmtable.Genotype init gmtable.genotypes(gmtable.open("Genotypes Table.txt"));
  */
-export func genotypes(t as Table) {
+export func genotypes(t as Table) as list of Genotype {
     if ($t.kind != "genotypes") {
         fail("not a Genotypes table (no Marker and Allele 1 columns)");
     }
@@ -316,11 +320,12 @@ export func genotypes(t as Table) {
  *
  * @param t {Table} a table of kind "sizing"
  * @return {list of SizedPeak} one per row, file order
- * @throws {Error} kind "genotf" for another kind of table, a `Dye/Sample Peak` cell that is no `dye,number` pair, or a number cell that is no number
+ * @throws {Error} kind "genotf" for another kind of table, a `Dye/Sample Peak` cell that is no
+ *   `dye,number` pair, or a number cell that is no number
  * @example
  *   def ps as list of gmtable.SizedPeak init gmtable.sizing(gmtable.open("Sizing Table.txt"));
  */
-export func sizing(t as Table) {
+export func sizing(t as Table) as list of SizedPeak {
     if ($t.kind != "sizing") {
         fail("not a Sizing table (no Dye/Sample Peak column)");
     }
@@ -403,7 +408,7 @@ export func sizing(t as Table) {
  *       io.printf("%s %v\n", $ty.sample, $ty.loci);
  *   }
  */
-export func typings(rows as list of Genotype) {
+export func typings(rows as list of Genotype) as list of genotf.Typing {
     def at as map of string to int init {};
     def out as list of genotf.Typing init [];
     for (def g in $rows) {

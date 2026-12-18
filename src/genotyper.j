@@ -51,7 +51,8 @@ def const TAG_REF as int init 1;
  * @field name {string} its name (`D21S11`, `Marker 1`)
  * @field fromBp {float} the size range's start, base pairs
  * @field toBp {float} the size range's end, base pairs
- * @field dyeMask {int} bit `1 << dye` set for each dye it covers (dye 1 blue = 2, dye 2 green = 4, dye 3 = 8)
+ * @field dyeMask {int} bit `1 << dye` set for each dye it covers (dye 1 blue = 2, dye 2 green = 4,
+ *   dye 3 = 8)
  * @field colour {string} its display colour, `#rrrrggggbbbb` (Mac 16-bit RGB)
  */
 export def struct Category {
@@ -86,7 +87,8 @@ export def struct Peak {
 /**
  * A label Genotyper put on a peak.
  *
- * @field scan {int} the scan the label names (offset from the peak table's in lanes of GeneScan results files)
+ * @field scan {int} the scan the label names (offset from the peak table's in lanes of GeneScan
+ *   results files)
  * @field peakRow {int} the row of its peak in the lane's peak table
  * @field sizeBp {float} the peak's size, base pairs
  * @field kind {string} `"category"`, `"size"`, `"height"`, or the kind's number
@@ -108,7 +110,8 @@ export def struct Label {
  * @field height {int} its height, RFU
  * @field area {int} its area
  * @field scan {int} its apex scan
- * @field categories {list of string} the categories of the lane's dye whose range holds its size, document order (overlapping categories are normal)
+ * @field categories {list of string} the categories of the lane's dye whose range holds its size,
+ *   document order (overlapping categories are normal)
  * @field labels {list of string} its labels' texts, document order
  */
 export def struct Call {
@@ -153,11 +156,13 @@ export def struct Lane {
 /**
  * A decoded Genotyper document.
  *
- * @field byteOrder {string} the byte order of its class numbers: `"be"` (Mac), `"le"` (some Windows-saved files); everything else is big-endian either way
+ * @field byteOrder {string} the byte order of its class numbers: `"be"` (Mac), `"le"` (some
+ *   Windows-saved files); everything else is big-endian either way
  * @field records {int} the number of records in it
  * @field categories {list of Category} its categories
  * @field lanes {list of Lane} its dye lanes
- * @field table {list of list of string} its results table as displayed, header row first; empty when it has none
+ * @field table {list of list of string} its results table as displayed, header row first; empty
+ *   when it has none
  * @field issues {list of string} what could not be read; empty for a clean document
  */
 export def struct Document {
@@ -196,7 +201,7 @@ def struct Walk {
  * @param data {bytes} the bytes
  * @return {bool} true when the first 8 bytes are `MAGIC` and a record follows
  */
-export func isDocument(data as bytes) {
+export func isDocument(data as bytes) as bool {
     return len($data) >= 18 and encoding.toText("hex", $data[0..8]) == MAGIC;
 }
 
@@ -209,7 +214,7 @@ export func isDocument(data as bytes) {
  * @example
  *   def doc as genotyper.Document init genotyper.read(fs.readBytes("Trisomy.gta"));
  */
-export func read(data as bytes) {
+export func read(data as bytes) as Document {
     if (not isDocument($data)) {
         throw Error{kind: "genotf", message: "not a Genotyper document: the first 8 bytes differ"};
     }
@@ -247,9 +252,10 @@ export func read(data as bytes) {
  *
  * @param path {string} the file
  * @return {Document} what it holds
- * @throws {Error} kind "genotf" when the file is no Genotyper document; reading it can throw as `fs.readBytes` does
+ * @throws {Error} kind "genotf" when the file is no Genotyper document; reading it can throw as
+ *   `fs.readBytes` does
  */
-export func open(path as string) {
+export func open(path as string) as Document {
     return read(fs.readBytes($path));
 }
 

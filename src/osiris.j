@@ -51,7 +51,8 @@ def const ROOT as string init "OsirisAnalysisReport";
  * allele or artifact.
  *
  * @field number {int} its number, which notices refer to
- * @field text {string} its text, with the data OSIRIS appended (`"Stutter with displacement(s):  -1"`)
+ * @field text {string} its text, with the data OSIRIS appended
+ *   (`"Stutter with displacement(s):  -1"`)
  * @field name {string} its message-book name (`smStutter`), `""` when not written
  * @field hidden {bool} whether OSIRIS hides it
  * @field enabled {bool} whether it is in force (a user can disable one)
@@ -69,7 +70,8 @@ export def struct Message {
 /**
  * An allele call at a locus.
  *
- * @field id {int} the peak's id, unique in the file; an artifact entry with the same id is the same peak
+ * @field id {int} the peak's id, unique in the file; an artifact entry with the same id is the same
+ *   peak
  * @field name {string} the allele (`"15"`, `"X"`, `"OL"`)
  * @field sizeBp {float} size, bp (`BPS`)
  * @field meanBp {float} the size from the mean ladder, bp (`meanbps`); -1.0 when not written
@@ -77,7 +79,8 @@ export def struct Message {
  * @field area {float} peak area; -1.0 when not written
  * @field time {float} the peak's time, seconds; -1.0 when not written
  * @field fit {float} the curve fit; -1.0 when not written
- * @field offLadder {string} `"true"`, `"false"`, `"accepted"` (off-ladder, accepted by the lab settings), or `""` when not written
+ * @field offLadder {string} `"true"`, `"false"`, `"accepted"` (off-ladder, accepted by the lab
+ *   settings), or `""` when not written
  * @field count {int} how many alleles the peak stands for: 2 for a homozygote's single peak, else 1
  * @field disabled {bool} whether a user disabled the call
  * @field interLocus {string} the adjacent locus, for a call between two loci; `""` else
@@ -105,7 +108,8 @@ export def struct Allele {
  * @field name {string} the locus (`D3S1358`, `AMEL`)
  * @field notices {list of int} its notices' message numbers
  * @field alleles {list of Allele} the calls in force
- * @field edited {list of Allele} calls a user's edits replaced (`OldAllele`), oldest first; empty in an unedited report
+ * @field edited {list of Allele} calls a user's edits replaced (`OldAllele`), oldest first; empty
+ *   in an unedited report
  * @field notes {string} the user's notes, `""` for none
  */
 export def struct Locus {
@@ -181,7 +185,8 @@ export def struct Channel {
  *
  * @field name {string} the sample file's name without path and extension
  * @field sampleName {string} the sample name stored in the file, `""` when not written
- * @field type {string} `"Sample"`, `"Ladder"`, `"+Control"`, `"-Control"` (`"Unknown"` after an analysis failure)
+ * @field type {string} `"Sample"`, `"Ladder"`, `"+Control"`, `"-Control"` (`"Unknown"` after an
+ *   analysis failure)
  * @field runStart {string} the run's start as OSIRIS wrote it, `""` when not written
  * @field positiveControl {string} the positive control's name, for a positive control; `""` else
  * @field notices {list of int} the sample's notices' message numbers
@@ -252,7 +257,7 @@ export def struct Report {
  * @param data {bytes} the bytes
  * @return {bool} whether they look like a report
  */
-export func isReport(data as bytes) {
+export func isReport(data as bytes) as bool {
     def head as bytes init $data[0..math.min(len($data), 1024)];
     def text as string init "";
     try {
@@ -272,11 +277,12 @@ export func isReport(data as bytes) {
  *
  * @param data {bytes} the file's bytes
  * @return {Report} its heading, samples and messages
- * @throws {Error} kind "genotf" for bytes that are no OSIRIS report or break its schema; "limit" from `xml` for an oversized document
+ * @throws {Error} kind "genotf" for bytes that are no OSIRIS report or break its schema; "limit"
+ *   from `xml` for an oversized document
  * @example
  *   def r as osiris.Report init osiris.read(fs.readBytes("run.oar"));
  */
-export func read(data as bytes) {
+export func read(data as bytes) as Report {
     def root as xml.Value init decode($data);
     def rootTag as string init xml.tag($root);
     if ($rootTag != ROOT) {
@@ -330,7 +336,7 @@ export func read(data as bytes) {
  * @return {Report} its heading, samples and messages
  * @throws {Error} kind "genotf" as `read`
  */
-export func open(path as string) {
+export func open(path as string) as Report {
     return read(fs.readBytes($path));
 }
 
@@ -344,7 +350,7 @@ export func open(path as string) {
  * @example
  *   io.printf("%v\n", osiris.texts($r, $r.samples[0].notices));
  */
-export func texts(r as Report, numbers as list of int) {
+export func texts(r as Report, numbers as list of int) as list of string {
     def out as list of string init [];
     for (def n in $numbers) {
         if (not maps.has($r.messages, $n)) {
@@ -362,13 +368,14 @@ export func texts(r as Report, numbers as list of int) {
  * `"accepted"` ones count) and loci without calls.
  *
  * @param r {Report} the report
- * @return {list of genotf.Typing} one per sample that is no ladder, file order; `file` is the sample file's name
+ * @return {list of genotf.Typing} one per sample that is no ladder, file order; `file` is the
+ *   sample file's name
  * @example
  *   for (def ty in osiris.typings($r)) {
  *       io.printf("%s %v\n", $ty.sample, $ty.loci);
  *   }
  */
-export func typings(r as Report) {
+export func typings(r as Report) as list of genotf.Typing {
     def out as list of genotf.Typing init [];
     for (def s in $r.samples) {
         if ($s.type == "Ladder") {

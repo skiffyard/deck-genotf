@@ -41,7 +41,8 @@ use encoding;
  *
  * @field sample {string} the sample's name
  * @field file {string} its sample file, `""` when the source names none
- * @field loci {map of string to list of string} locus -> its allele names, first-seen order, no repeats; loci without alleles are left out
+ * @field loci {map of string to list of string} locus -> its allele names, first-seen order, no
+ *   repeats; loci without alleles are left out
  */
 export def struct Typing {
     sample as string,
@@ -61,7 +62,7 @@ export def struct Typing {
  * @example
  *   genotf.formatOf(fs.readBytes("run.fsa"));   # "abif"
  */
-export func formatOf(data as bytes) {
+export func formatOf(data as bytes) as string {
     if (startsWith($data, 0, "0000001000020008") and len($data) >= 18) {
         return "genotyper";
     }

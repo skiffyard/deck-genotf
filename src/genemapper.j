@@ -73,8 +73,10 @@ export def struct Allele {
  *
  * @field name {string} the marker (`D3S1358`, `AMEL`)
  * @field calls {list of Allele} the calls in force
- * @field history {list of Allele} the edit history: the original call and its deletion record, for each call a user deleted
- * @field dropped {list of Allele} peaks the caller considered and dropped (under threshold, filtered)
+ * @field history {list of Allele} the edit history: the original call and its deletion record, for
+ *   each call a user deleted
+ * @field dropped {list of Allele} peaks the caller considered and dropped (under threshold,
+ *   filtered)
  */
 export def struct Marker {
     name as string,
@@ -118,7 +120,7 @@ export def struct Project {
  * @param data {bytes} the bytes
  * @return {bool} whether they are a project
  */
-export func isProject(data as bytes) {
+export func isProject(data as bytes) as bool {
     if (len($data) < 68) {
         return false;
     }
@@ -131,11 +133,12 @@ export func isProject(data as bytes) {
  *
  * @param data {bytes} the project
  * @return {Project} its samples, markers and alleles
- * @throws {Error} kind "genotf" when the bytes are no GeneMapper project; what `@skiffyard/javaser` throws for a broken stream
+ * @throws {Error} kind "genotf" when the bytes are no GeneMapper project; what `@skiffyard/javaser`
+ *   throws for a broken stream
  * @example
  *   def p as genemapper.Project init genemapper.read(fs.readBytes("project.ser"));
  */
-export func read(data as bytes) {
+export func read(data as bytes) as Project {
     if (not isProject($data)) {
         throw Error{
             kind: "genotf",
@@ -163,7 +166,7 @@ export func read(data as bytes) {
  * @return {Project} its samples, markers and alleles
  * @throws {Error} kind "genotf" when the file is no GeneMapper project
  */
-export func open(path as string) {
+export func open(path as string) as Project {
     return read(fs.readBytes($path));
 }
 

@@ -43,7 +43,8 @@ import "./macalias.j" as macalias;
  *
  * @field name {string} the sheet's name text (`NAME` 1), control characters at its ends removed
  * @field codes {list of string} each column's four-character code (`SmIn`, `SSNM`, `MobF`, ...)
- * @field rows {list of list of string} the cells, one list per row, one cell per column; leading control characters removed
+ * @field rows {list of list of string} the cells, one list per row, one cell per column; leading
+ *   control characters removed
  */
 export def struct Sheet {
     name as string,
@@ -97,7 +98,7 @@ export def struct Project {
  * @return {string} its kind
  * @throws {Error} what `@deckyard/abif` throws for bytes that are no ABIF file
  */
-export func kindOf(data as bytes) {
+export func kindOf(data as bytes) as string {
     return kindOfFile(open($data));
 }
 
@@ -106,9 +107,10 @@ export func kindOf(data as bytes) {
  *
  * @param data {bytes} the file
  * @return {Sheet} the table
- * @throws {Error} kind "genotf" when the file holds no sample sheet or the sheet does not decode; what `@deckyard/abif` throws for bytes that are no ABIF file
+ * @throws {Error} kind "genotf" when the file holds no sample sheet or the sheet does not decode;
+ *   what `@deckyard/abif` throws for bytes that are no ABIF file
  */
-export func readSheet(data as bytes) {
+export func readSheet(data as bytes) as Sheet {
     def f as abif.File init open($data);
     return sheetOf($f);
 }
@@ -118,9 +120,10 @@ export func readSheet(data as bytes) {
  *
  * @param data {bytes} the file
  * @return {InjectionList} its sheet, sample names and comments
- * @throws {Error} kind "genotf" when the file is no injection list; what `@deckyard/abif` throws for bytes that are no ABIF file
+ * @throws {Error} kind "genotf" when the file is no injection list; what `@deckyard/abif` throws
+ *   for bytes that are no ABIF file
  */
-export func readInjectionList(data as bytes) {
+export func readInjectionList(data as bytes) as InjectionList {
     def f as abif.File init open($data);
     if (kindOfFile($f) != "injection-list") {
         throw Error{
@@ -140,9 +143,10 @@ export func readInjectionList(data as bytes) {
  *
  * @param data {bytes} the file
  * @return {Project} the project
- * @throws {Error} kind "genotf" when the file is no project; what `@deckyard/abif` throws for bytes that are no ABIF file
+ * @throws {Error} kind "genotf" when the file is no project; what `@deckyard/abif` throws for bytes
+ *   that are no ABIF file
  */
-export func readProject(data as bytes) {
+export func readProject(data as bytes) as Project {
     def f as abif.File init open($data);
     if (kindOfFile($f) != "project") {
         throw Error{kind: "genotf", message: "not a GeneScan project: no SFIn entries"};
