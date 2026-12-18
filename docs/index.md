@@ -57,18 +57,13 @@ needs no further calls into the deck.
 per sample: alleles per locus, the shape `@deckyard/forensicgenetics`
 builds mixtures and profiles from. The deck does not depend on it.
 
-Errors: every failure is `Error{kind: "genotf"}`, except what the
-dependencies throw for broken input (`"abif"` under `genescan`, `"javaser"`
-or `"limit"` under `genemapper`, `"limit"` from `xml` under `osiris`).
-Damage inside one lane does not fail the document: `Document.issues` lists
-it, and the other lanes are read.
-
 - [Reading Genotyper documents](genotyper.md)
 - [Reading GeneScan documents](genescan.md)
 - [Reading GeneMapper projects](genemapper.md)
 - [Reading GeneMapper and Peak Scanner tables](gmtable.md)
 - [Reading OSIRIS reports](osiris.md)
 - [The Genotyper format](genotyper-format.md)
+- [Errors](errors.md)
 - [Cheatsheet](cheatsheet.md)
 
 ## Trademarks

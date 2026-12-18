@@ -16,5 +16,6 @@
 # Reference
 
 - [The Genotyper format](genotyper-format.md)
+- [Errors](errors.md)
 - [Cheatsheet](cheatsheet.md)
 - [Design](design.md)
