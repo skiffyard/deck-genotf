@@ -127,4 +127,6 @@ func testFindAPathWithoutTheLayout() {
     ]);
     testing.assertEqual(findPath($b, 0, len($b)), "Howdy:LOH:L01ab");
     testing.assertEqual(findPath(binary.make(40), 0, 40), "");
+    # too short for an extra
+    testing.assertEqual(findPath(binary.make(10), 5, 7), "");
 }

@@ -33,6 +33,7 @@
  *       }
  *   }
  */
+use binary;
 use convert;
 use encoding;
 use fs;
@@ -258,18 +259,10 @@ export def struct Report {
  * @return {bool} whether they look like a report
  */
 export func isReport(data as bytes) as bool {
+    # the bytes are searched, not their text: byte 1024 may cut a character
     def head as bytes init $data[0..math.min(len($data), 1024)];
-    def text as string init "";
-    try {
-        $text = encoding.decode("utf-8", $head);
-    } catch (e) {
-        # a multi-byte character cut at 1024 is not decodable either
-        if ($e.kind != "encoding") {
-            throw $e;
-        }
-        return false;
-    }
-    return strings.contains($text, "<" + ROOT + ">") or strings.contains($text, "<" + ROOT + " ");
+    return binary.indexOf($head, encoding.encode("utf-8", "<" + ROOT + ">")) >= 0 or
+        binary.indexOf($head, encoding.encode("utf-8", "<" + ROOT + " ")) >= 0;
 }
 
 /**

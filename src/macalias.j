@@ -127,6 +127,9 @@ export func read(data as bytes, at as int) as Alias {
  */
 export func findPath(data as bytes, from as int, stop as int) as string {
     def found as string init "";
+    if ($stop - $from < 4) {
+        return $found;
+    }
     for (def k in $from..$stop - 4) {
         if ($data[$k] != 0 or $data[$k + 1] != 2) {
             continue;

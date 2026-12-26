@@ -524,6 +524,10 @@ func testIsReport() {
     testing.assertEqual(isReport(oar("<html></html>")), false);
     testing.assertEqual(isReport(binary.make(0)), false);
     testing.assertEqual(isReport(encoding.fromText("hex", "3cfffe")), false);
+    # a two-byte character on bytes 1023 and 1024
+    def head as string init "<OsirisAnalysisReport><Heading><FileName>";
+    def text as string init $head + strings.replicate("a", 1023 - len($head)) + "ä.oar";
+    testing.assertEqual(isReport(oar($text)), true);
 }
 
 func testWhatIsNoReport() {
