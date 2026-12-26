@@ -12,8 +12,5 @@ use fs;
 use io;
 use os;
 
-def packed as bytes init compress.packWith(
-    "gzip",
-    fs.readBytes(os.ARGS[2]),
-    compress.PackOptions{level: "best"});
+def packed as bytes init compress.pack("gzip", fs.readBytes(os.ARGS[2]));
 io.printf("def const %s as string init \"%s\";\n", os.ARGS[1], encoding.toText("base64", $packed));
