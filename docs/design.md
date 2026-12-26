@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # Design
 
 ## Scope
@@ -118,11 +115,10 @@ results agree with what other readers and the documents' own tables show.
 ## Dependencies on decks
 
 `@deckyard/abif` `^0.3.0` (the lenient parse) for `genescan`;
-`@skiffyard/javaser` `^0.2.0` for `genemapper`, which reads the
+`@skiffyard/javaser` `>=0.2.0` for `genemapper`, which reads the
 `javaser.Stream` tables directly instead of calling accessors per node.
 
 ## Dependencies on the interpreter
 
-`>=0.29.0`: `encoding`'s `"macintosh"` codec (0.28.0), and
-`compress.packWith` in the fixture generator. Pure computation; no
-capabilities.
+`>=0.29.0`: `encoding`'s `"macintosh"` codec (0.28.0). Pure computation;
+no capabilities.
