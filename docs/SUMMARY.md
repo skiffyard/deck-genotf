@@ -15,4 +15,5 @@
 - [The Genotyper format](genotyper-format.md)
 - [Errors](errors.md)
 - [Cheatsheet](cheatsheet.md)
+- [Examples](examples.md)
 - [Design](design.md)
