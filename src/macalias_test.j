@@ -130,3 +130,23 @@ func testFindAPathWithoutTheLayout() {
     # too short for an extra
     testing.assertEqual(findPath(binary.make(10), 5, 7), "");
 }
+
+func testFindPathTakesTheLastCandidate() {
+    # one cut short, one with a control character, one without a colon, two
+    # paths, and a length that runs past the end
+    def b as bytes init binary.join([
+        hx("0002 0005"),
+        encoding.encode("utf-8", "A:B"),
+        hx("0002 0004"),
+        encoding.encode("utf-8", "A:"),
+        hx("1f41 0002 0003"),
+        encoding.encode("utf-8", "ABC"),
+        hx("0002 0003"),
+        encoding.encode("utf-8", "C:D"),
+        hx("0002 0004"),
+        encoding.encode("macintosh", "E:Fµ"),
+        hx("0002 ffff 413a 42")
+    ]);
+    testing.assertEqual(findPath($b, 0, len($b)), "E:Fµ");
+    testing.assertEqual(findPath($b, 0, len($b) - 8), "C:D");
+}

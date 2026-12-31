@@ -140,7 +140,9 @@ export func findPath(data as bytes, from as int, stop as int) as string {
         }
         def printable as bool init true;
         def colon as bool init false;
-        for (def c in $data[$k + 4..$k + 4 + $n]) {
+        # in place: a copy per candidate would make the scan quadratic
+        for (def i in $k + 4..$k + 4 + $n) {
+            def c as int init $data[$i];
             if ($c < 0x20 or $c == 0x7F) {
                 $printable = false;
                 break;
