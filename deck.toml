@@ -1,6 +1,6 @@
 [package]
 name = "@skiffyard/genotf"
-version = "0.1.1"
+version = "0.2.0"
 description = "Read genotyping file formats of the Applied Biosystems™ fragment-analysis software family: Genotyper™ documents (.gta) with categories, dye lanes, peaks, allele labels and results tables"
 license = "LGPL-3.0-only"
 authors = ["mplx <mplx@jennifer-lang.dev>"]
