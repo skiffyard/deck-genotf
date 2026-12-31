@@ -16,6 +16,7 @@
  */
 use binary;
 use testing;
+use time;
 
 /**
  * A table's bytes: cells joined by tabs, lines ended by `eol`.
@@ -648,4 +649,30 @@ func testACorruptByteThrowsOnlyGenotf() {
             }
         }
     }
+}
+
+/**
+ * How long the genotypes of a two-peak table take.
+ *
+ * @param last {int} the number its second peak's columns end in
+ * @return {int} milliseconds
+ */
+func genotypesMs(last as int) {
+    def rows as list of list of string init [["Marker", "Allele 1", "Allele {$last}"]];
+    for (def i in 0..3) {
+        $rows[] = ["m{$i}", "1", "2"];
+    }
+    def t as Table init read(tsv($rows, "\n"));
+    def start as time.Time init time.now();
+    def gs as list of Genotype init genotypes($t);
+    def ms as int init time.milliseconds(time.sub(time.now(), $start));
+    testing.assertEqual(len($gs), 3);
+    testing.assertEqual([$gs[2].peaks[0].allele, $gs[2].peaks[1].allele], ["1", "2"]);
+    return $ms;
+}
+
+func testAHighColumnNumberCostsNothing() {
+    # a row costs its columns, not every number up to the highest
+    def near as int init genotypesMs(2);
+    testing.assertTrue(genotypesMs(99999) < 50 * $near + 500);
 }

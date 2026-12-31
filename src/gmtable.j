@@ -250,10 +250,11 @@ export func genotypes(t as Table) as list of Genotype {
     if ($t.kind != "genotypes") {
         fail("not a Genotypes table (no Marker and Allele 1 columns)");
     }
-    # column index per peak column and number; the rest by name
+    # column index per peak column name, and the numbers that occur: walking
+    # every number up to the highest would cost far more than the columns
     def slots as map of string to int init {};
     def others as list of int init [];
-    def most as int init 0;
+    def seen as map of int to bool init {};
     def named as list of string init ["Sample Name", "Panel", "Marker", "Dye"];
     for (def j in 0..len($t.columns)) {
         def name as string init $t.columns[$j];
@@ -264,11 +265,12 @@ export func genotypes(t as Table) as list of Genotype {
         }
         if ($n > 0 and lists.contains(PEAK_COLUMNS, $base)) {
             $slots[$name] = $j;
-            $most = math.max($most, $n);
+            $seen[$n] = true;
         } elseif (not lists.contains($named, $name) and not lists.contains(FILE_COLUMNS, $name)) {
             $others[] = $j;
         }
     }
+    def numbered as list of int init lists.sort(maps.keys($seen));
     def fileAt as int init firstOf($t.columns, FILE_COLUMNS);
     def out as list of Genotype init [];
     for (def i in 0..len($t.rows)) {
@@ -285,7 +287,7 @@ export func genotypes(t as Table) as list of Genotype {
         if ($fileAt >= 0) {
             $g.sampleFile = $r[$fileAt];
         }
-        for (def n in 1..$most + 1) {
+        for (def n in $numbered) {
             def p as Peak init Peak{
                 allele: slot($slots, $r, "Allele {$n}"),
                 sizeBp: real(slot($slots, $r, "Size {$n}"), $i, "Size {$n}"),
