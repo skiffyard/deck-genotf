@@ -184,6 +184,13 @@ def struct Cats {
     byDye as map of int to list of int
 };
 
+# What a lane takes from its source record.
+def struct Source {
+    file as string,
+    path as string,
+    type as string
+};
+
 # The record table, in write order.
 def struct Walk {
     order as string,
@@ -472,15 +479,59 @@ func categoriesOf(cats as Cats, size as float, dye as int) {
 # The lanes: every TDatDyeLane record, with its peaks, labels and calls.
 func lanes(doc as Document, w as Walk, data as bytes) {
     def cats as Cats init catsOf($doc);
+    # each source record is read once: any number of lanes can refer to it
+    def sources as map of int to Source init {};
     for (def i in 0..len($w.cls)) {
         if ($w.cls[$i] == "TDatDyeLane") {
-            $doc = lane($doc, $w, $data, $i, $cats);
+            def at as int init sourceAt($w, $data, $i);
+            if ($at >= 0 and not maps.has($sources, $at)) {
+                $sources[$at] = sourceOf($w, $data, $at);
+            }
+            def from as Source init Source{file: "", path: "", type: ""};
+            if ($at >= 0) {
+                $from = $sources[$at];
+            }
+            $doc = lane($doc, $w, $data, $i, $cats, $from);
         }
     }
     return $doc;
 }
 
-func lane(doc as Document, w as Walk, data as bytes, i as int, cats as Cats) {
+# The record index of lane record `i`'s source: the record right inside it,
+# or the one its back-reference names; -1 when there is none.
+func sourceAt(w as Walk, data as bytes, i as int) {
+    def b as int init $w.body[$i];
+    def stop as int init $w.end[$i];
+    def tag as int init uint($data, $b + 6, 2, $stop);
+    if ($tag == TAG_NEW) {
+        # the next record is the source only when it starts here
+        if ($i + 1 < len($w.cls) and $w.start[$i + 1] == $b + 6) {
+            return $i + 1;
+        }
+    } elseif ($tag == TAG_REF) {
+        def ref as int init uint($data, $b + 8, 4, $stop);
+        if ($ref >= 1 and $ref <= len($w.objIndex)) {
+            return $w.objIndex[$ref - 1];
+        }
+    }
+    return -1;
+}
+
+# The file a source record names. Its body: u16, type and creator, 2 bytes,
+# u32 alias size at 14, the alias at 18.
+func sourceOf(w as Walk, data as bytes, src as int) {
+    def alias as int init $w.body[$src] + 18;
+    if (macalias.isAlias($data, $alias)) {
+        def a as macalias.Alias init macalias.read($data, $alias);
+        return Source{file: $a.fileName, path: $a.path, type: $a.fileType};
+    }
+    # a record the fixed layout does not fit: its path, if any
+    def found as string init macalias.findPath($data, $w.body[$src], $w.end[$src]);
+    def parts as list of string init strings.split($found, ":");
+    return Source{file: $parts[len($parts) - 1], path: $found, type: ""};
+}
+
+func lane(doc as Document, w as Walk, data as bytes, i as int, cats as Cats, from as Source) {
     def b as int init $w.body[$i];
     def stop as int init $w.end[$i];
     def l as Lane init Lane{
@@ -489,40 +540,19 @@ func lane(doc as Document, w as Walk, data as bytes, i as int, cats as Cats) {
         dye: 0,
         name: "",
         info: "",
-        sourceFile: "",
-        sourcePath: "",
-        sourceType: "",
+        sourceFile: $from.file,
+        sourcePath: $from.path,
+        sourceType: $from.type,
         peaks: [],
         labels: [],
         calls: []
     };
-    # the source: a new record right here, or a back-reference
-    def src as int init -1;
+    # the lane fields follow the source: a new record, or a back-reference
     def after as int init $b + 12;
-    def tag as int init uint($data, $b + 6, 2, $stop);
-    if ($tag == TAG_NEW and $i + 1 < len($w.cls)) {
-        $src = $i + 1;
-        $after = $w.end[$src];
-    } elseif ($tag == TAG_REF) {
-        def ref as int init uint($data, $b + 8, 4, $stop);
-        if ($ref >= 1 and $ref <= len($w.objIndex)) {
-            $src = $w.objIndex[$ref - 1];
-        }
-    }
-    if ($src >= 0) {
-        # source record body: u16, type and creator, 2 bytes, u32 alias size
-        # at 14, the alias at 18
-        def alias as int init $w.body[$src] + 18;
-        if (macalias.isAlias($data, $alias)) {
-            def a as macalias.Alias init macalias.read($data, $alias);
-            $l.sourceFile = $a.fileName;
-            $l.sourcePath = $a.path;
-            $l.sourceType = $a.fileType;
-        } else {
-            # a record the fixed layout does not fit: its path, if any
-            $l.sourcePath = macalias.findPath($data, $w.body[$src], $w.end[$src]);
-            def parts as list of string init strings.split($l.sourcePath, ":");
-            $l.sourceFile = $parts[len($parts) - 1];
+    if (uint($data, $b + 6, 2, $stop) == TAG_NEW) {
+        $after = $b + 12 + uint($data, $b + 12, 4, $stop);
+        if ($i + 1 >= len($w.cls) or $w.start[$i + 1] != $b + 6) {
+            $doc.issues[] = io.sprintf("lane %d: its source record does not decode", $l.index);
         }
     }
     def p as int init tableAt($data, $after, $stop);

@@ -61,4 +61,5 @@ Cells are what was displayed: `0` is how many macros mark "no allele".
 
 A lane whose fields do not hold together, or a label naming a peak that is
 not there, is reported in `issues` and skipped; the rest of the document is
-read.
+read. A lane whose own source record does not decode is reported too, and
+keeps empty source fields.

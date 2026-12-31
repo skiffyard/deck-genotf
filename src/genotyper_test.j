@@ -13,6 +13,7 @@
 use os;
 use path;
 use testing;
+use time;
 
 /**
  * Bytes from hex, spaces ignored.
@@ -572,4 +573,59 @@ func testTutorialDocuments() {
         ["Tri21 C D21S11", "D21S11", "650", "800", "760", "3", "Triplozygous Trisomy"]);
     testing.assertEqual($tri.lanes[0].sourceType, "RSLT");
     testing.assertEqual($tri.issues, []);
+}
+
+func testASourceThatIsNoRecord() {
+    # the lane announces a new source whose class number is unknown and
+    # unnamed; the record after the lane names a path of its own
+    def other as bytes init rec(
+        3,
+        "TOther",
+        binary.join([binary.make(4), hx("0002 0005"), encoding.encode("utf-8", "HD:f1")]),
+        "be");
+    def lane as bytes init binary.join([
+        hx("0001 0000 0006"),
+        rec(9, "", binary.make(4), "be"),
+        laneFields(3, 2, "Probe 1", peakRow(380, 576, "42b50000"))
+    ]);
+    def doc as Document init read(
+        binary.join([hx(MAGIC), rec(2, "TDatDyeLane", $lane, "be"), $other]));
+    testing.assertEqual($doc.issues, ["lane 1: its source record does not decode"]);
+    def l as Lane init $doc.lanes[0];
+    testing.assertEqual([$l.sourceFile, $l.sourcePath, $l.sourceType], ["", "", ""]);
+    # the rest of the lane is read
+    testing.assertEqual([$l.number, $l.dye, len($l.peaks)], [3, 2, 1]);
+    testing.assertEqual($l.name, "Probe 1");
+}
+
+/**
+ * How long a document takes whose lanes all refer to one large source
+ * record without an alias.
+ *
+ * @param lanes {int} how many lanes
+ * @return {int} milliseconds
+ */
+func sharedSourceMs(lanes as int) {
+    def junk as bytes init binary.make(0);
+    def step as bytes init hx("0002 ffff 01");
+    for (def i in 0..100000) {
+        $junk[] = $step[$i % 5];
+    }
+    def parts as list of bytes init [hx(MAGIC), rec(1, "TDatSrc", $junk, "be")];
+    for (def i in 0..$lanes) {
+        def name as string init "";
+        if ($i == 0) {
+            $name = "TDatDyeLane";
+        }
+        $parts[] = rec(2, $name, hx("0001 0000 0006 0001 0000 0001"), "be");
+    }
+    def d as bytes init binary.join($parts);
+    def start as time.Time init time.now();
+    testing.assertEqual(len(read($d).lanes), $lanes);
+    return time.milliseconds(time.sub(time.now(), $start));
+}
+
+func testASharedSourceIsReadOnce() {
+    def one as int init sharedSourceMs(1);
+    testing.assertTrue(sharedSourceMs(100) < 10 * $one + 500);
 }
