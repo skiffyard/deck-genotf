@@ -335,3 +335,22 @@ func testKindsAndRefusals() {
     $tags[3] = chars("SSTx", 1, hx("0002 05 4142"));
     testing.assertThrowsArgs("readSheet", [abifFile($tags)], "genotf");
 }
+
+func testSheetsLargerThanTheirData() {
+    # more rows than the fullest column has cells
+    def tags as list of Tag init sheetTags();
+    $tags[0] = short("SSSz", 1, 3);
+    testing.assertThrowsArgs("readSheet", [abifFile($tags)], "genotf");
+    # 100 empty columns of 65,535 stated rows, in 3 KB
+    $tags = [short("SSSz", 1, 65535), short("SSSz", 2, 100)];
+    for (def c in 1..101) {
+        $tags[] = chars("SSTx", $c, columnOf([]));
+    }
+    testing.assertThrowsArgs("readSheet", [abifFile($tags)], "limit");
+    # one row stated, columns that hold more cells than a sheet may have
+    $tags = [short("SSSz", 1, 1), short("SSSz", 2, 16)];
+    for (def c in 1..17) {
+        $tags[] = chars("SSTx", $c, binary.concat(num(65535, 2), binary.make(65535)));
+    }
+    testing.assertThrowsArgs("readSheet", [abifFile($tags)], "limit");
+}

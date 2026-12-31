@@ -19,8 +19,9 @@
  * (`SMPL`) and comments (`CMNT`). A project's `SFIn` entries hold Mac
  * aliases of its sample files. Text is Mac OS Roman.
  *
- * Every failure is `Error{kind: "genotf"}`, except what `@deckyard/abif`
- * throws for bytes that are no ABIF file.
+ * Every failure is `Error{kind: "genotf"}`, except kind "limit" for a sheet
+ * of more than a million cells and what `@deckyard/abif` throws for bytes
+ * that are no ABIF file.
  *
  * @module genescan
  * @example
@@ -34,9 +35,13 @@ use convert;
 use encoding;
 use io;
 use lists;
+use math;
 
 import "@deckyard/abif/" as abif;
 import "./macalias.j" as macalias;
+
+# the cells a sample sheet may have
+def const MAX_CELLS as int init 1000000;
 
 /**
  * A sample sheet: a table, row by row.
@@ -107,8 +112,9 @@ export func kindOf(data as bytes) as string {
  *
  * @param data {bytes} the file
  * @return {Sheet} the table
- * @throws {Error} kind "genotf" when the file holds no sample sheet or the sheet does not decode;
- *   what `@deckyard/abif` throws for bytes that are no ABIF file
+ * @throws {Error} kind "genotf" when the file holds no sample sheet or the sheet does not decode
+ *   (more rows than its fullest column has cells, a cell past its column's end); kind "limit" for a
+ *   sheet of more than a million cells; what `@deckyard/abif` throws for bytes that are no ABIF file
  */
 export func readSheet(data as bytes) as Sheet {
     def f as abif.File init open($data);
@@ -120,8 +126,9 @@ export func readSheet(data as bytes) as Sheet {
  *
  * @param data {bytes} the file
  * @return {InjectionList} its sheet, sample names and comments
- * @throws {Error} kind "genotf" when the file is no injection list; what `@deckyard/abif` throws
- *   for bytes that are no ABIF file
+ * @throws {Error} kind "genotf" when the file is no injection list or its sheet does not decode;
+ *   kind "limit" for a sheet of more than a million cells; what `@deckyard/abif` throws for bytes
+ *   that are no ABIF file
  */
 export func readInjectionList(data as bytes) as InjectionList {
     def f as abif.File init open($data);
@@ -238,11 +245,14 @@ func sheetOf(f as abif.File) {
     }
     def rows as int init shortOf($f, "SSSz", 1);
     def cols as int init shortOf($f, "SSSz", 2);
+    checkCells($rows * $cols);
     def sheet as Sheet init Sheet{name: "", codes: [], rows: []};
     if (abif.has($f, "NAME", 1)) {
         $sheet.name = stripControls(encoding.decode("macintosh", abif.raw($f, "NAME", 1)));
     }
     def columns as list of list of string init [];
+    def fullest as int init 0;
+    def cells as int init 0;
     for (def c in 1..$cols + 1) {
         if (not abif.has($f, "SSTx", $c)) {
             throw Error{
@@ -250,7 +260,11 @@ func sheetOf(f as abif.File) {
                 message: io.sprintf("the sheet has %d columns but no SSTx %d", $cols, $c)
             };
         }
-        $columns[] = column(abif.raw($f, "SSTx", $c), $c);
+        def cellsOf as list of string init column(abif.raw($f, "SSTx", $c), $c);
+        $fullest = math.max($fullest, len($cellsOf));
+        $cells = $cells + len($cellsOf);
+        checkCells($cells);
+        $columns[] = $cellsOf;
         def code as string init "";
         if (abif.has($f, "SCFD", $c)) {
             def d as bytes init abif.raw($f, "SCFD", $c);
@@ -259,6 +273,15 @@ func sheetOf(f as abif.File) {
             }
         }
         $sheet.codes[] = $code;
+    }
+    if ($rows > $fullest) {
+        throw Error{
+            kind: "genotf",
+            message: io.sprintf(
+                "the sheet has %d rows but its fullest column %d cells",
+                $rows,
+                $fullest)
+        };
     }
     for (def r in 0..$rows) {
         def row as list of string init [];
@@ -272,6 +295,17 @@ func sheetOf(f as abif.File) {
         $sheet.rows[] = $row;
     }
     return $sheet;
+}
+
+# Refuse a sheet of more than MAX_CELLS cells: the row count and columns that
+# share their data make far more cells than the file has bytes.
+func checkCells(n as int) {
+    if ($n > MAX_CELLS) {
+        throw Error{
+            kind: "limit",
+            message: io.sprintf("the sheet has more than %d cells", MAX_CELLS)
+        };
+    }
 }
 
 # One column: a u16 count, then that many pstrings.
