@@ -24,7 +24,9 @@ published format with its own deck (`@deckyard/abif`). No writing.
   object numbers are kept for back-references. The classes the deck reads
   are then decoded by their layout.
 - **Damage is local.** A lane whose fields do not fit, or a label naming a
-  missing peak, goes to `Document.issues`; the rest is read. A file that is
+  missing peak, goes to `Document.issues`; the rest is read. A lane whose
+  new source is not a record where it is announced keeps empty source fields
+  and gets an issue; no other record stands in for it. A file that is
   not a Genotyper document fails.
 - **Calls group labels by peak row**, not by scan (offset in lanes of
   GeneScan results files), and get the categories of the lane's dye.
@@ -54,13 +56,28 @@ end or holds a NaN or infinite number. Problems inside a Genotyper document
 that leave the records intact are data (`Document.issues`), not errors. A
 table or report that breaks its layout (a ragged row, a number that is
 none, a missing required element, a notice without its message) fails
-whole with the same kind; `xml`'s `"limit"` passes through.
+whole with the same kind; `xml`'s `"limit"` passes through. A sample sheet of
+too many cells, and GeneMapper samples that share too many objects, throw
+`"limit"`.
 
 ## Security and limits
 
 The reader only reads: lengths are checked against the record and file they
 sit in before use, and walking stops at a record's end. Records nest a few
 levels deep; the walk recurses per level, not per record.
+
+Counts in a file are not trusted to size the work:
+
+- A sample sheet has at most as many rows as its fullest column has cells and
+  at most 1,000,000 cells (a real one has a few thousand): an empty column
+  costs 28 bytes, and columns can share their data.
+- `gmtable` visits the numbered columns that exist, not every number up to
+  the highest.
+- A Genotyper source record is read once, however many lanes refer to it.
+- GeneMapper samples share panel, project and settings objects. One pass over
+  the object graph finds the objects that lead to a `MarkerResult`; each
+  sample's walk enters only those, 2,000,000 for all samples together. A
+  result that two samples reach belongs to both.
 
 ## Testing and validation
 

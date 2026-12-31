@@ -18,7 +18,8 @@
  * [0] the third double is the height.
  *
  * Every failure is `Error{kind: "genotf"}`, except what `@skiffyard/javaser`
- * throws for a broken stream (kind "javaser" or "limit").
+ * throws for a broken stream (kind "javaser" or "limit") and kind "limit" for
+ * samples that share too many objects.
  *
  * @module genemapper
  * @example
@@ -42,8 +43,13 @@ import "@skiffyard/javaser/" as javaser;
 
 def const CLASS_PREFIX as string init "com.apldbio.ifa.BusinessLogic.";
 
+# The nodes all samples' walks may visit together. A stream decoded with
+# javaser's defaults holds no more, so only shared objects can reach it.
+def const MAX_WALKED as int init 2000000;
+
 # javaser node kinds (indexes of `javaser.typeOf`'s names)
 def const K_OBJECT as int init 1;
+def const K_ARRAY as int init 2;
 def const K_STRING as int init 3;
 def const K_BLOCK as int init 7;
 
@@ -113,6 +119,12 @@ export def struct Project {
     samples as list of Sample
 };
 
+# A sample's MarkerResult nodes, and how many nodes finding them took.
+def struct Under {
+    markers as list of int,
+    walked as int
+};
+
 /**
  * Whether bytes are a GeneMapper project: a `GeneMapper` header and a Java
  * serialization stream at byte 64.
@@ -133,8 +145,9 @@ export func isProject(data as bytes) as bool {
  *
  * @param data {bytes} the project
  * @return {Project} its samples, markers and alleles
- * @throws {Error} kind "genotf" when the bytes are no GeneMapper project; what `@skiffyard/javaser`
- *   throws for a broken stream
+ * @throws {Error} kind "genotf" when the bytes are no GeneMapper project or a marker's allele list
+ *   is no list; kind "limit" when finding the samples' markers takes more than 2,000,000 steps; what
+ *   `@skiffyard/javaser` throws for a broken stream
  * @example
  *   def p as genemapper.Project init genemapper.read(fs.readBytes("project.ser"));
  */
@@ -153,8 +166,13 @@ export func read(data as bytes) as Project {
     if (len($projects) > 0) {
         $p.name = textAt($s, customOf($s, $projects[0]), 1);
     }
-    for (def n in objectsOf($s, CLASS_PREFIX + "Sample")) {
-        $p.samples[] = sample($s, $n);
+    def samples as list of int init objectsOf($s, CLASS_PREFIX + "Sample");
+    def leads as map of int to bool init leadsToMarkers($s, $samples);
+    def walked as int init 0;
+    for (def n in $samples) {
+        def under as Under init markersUnder($s, $n, $leads, MAX_WALKED - $walked);
+        $walked = $walked + $under.walked;
+        $p.samples[] = sample($s, $n, $under.markers);
     }
     return $p;
 }
@@ -208,9 +226,18 @@ func objectsOf(s as javaser.Stream, cls as string) {
     return $out;
 }
 
+# Whether a node is of a kind that has children: javaser lists them for
+# objects and arrays only.
+func hasChildren(s as javaser.Stream, n as int) {
+    return $s.kinds[$n] == K_OBJECT or $s.kinds[$n] == K_ARRAY;
+}
+
 # An object's custom data (what writeExternal wrote), in order.
 func customOf(s as javaser.Stream, n as int) {
     def out as list of int init [];
+    if ($s.kinds[$n] != K_OBJECT) {
+        return $out;
+    }
     for (def i in 0..len($s.children[$n])) {
         if ($s.names[$n][$i] == "" and $s.owners[$n][$i] >= 0) {
             $out[] = $s.children[$n][$i];
@@ -241,7 +268,7 @@ func isA(s as javaser.Stream, n as int, short as string) {
     return $s.kinds[$n] == K_OBJECT and $s.classNames[$s.classOf[$n]] == CLASS_PREFIX + $short;
 }
 
-func sample(s as javaser.Stream, n as int) {
+func sample(s as javaser.Stream, n as int, results as list of int) {
     def c as list of int init customOf($s, $n);
     def out as Sample init Sample{
         file: textAt($s, $c, 1),
@@ -249,15 +276,72 @@ func sample(s as javaser.Stream, n as int) {
         panel: textAt($s, $c, 5),
         markers: []
     };
-    for (def m in markersUnder($s, $n)) {
+    for (def m in $results) {
         $out.markers[] = marker($s, $m);
     }
     return $out;
 }
 
+# The nodes with a MarkerResult below them that a sample reaches: one walk
+# down from all samples, one back up from the results. What samples share
+# (panel, project, settings) holds none, so no sample's own walk enters it.
+func leadsToMarkers(s as javaser.Stream, samples as list of int) {
+    def parents as map of int to list of int init {};
+    def work as list of int init $samples;
+    def queued as map of int to bool init {};
+    for (def n in $samples) {
+        $queued[$n] = true;
+    }
+    def up as list of int init [];
+    def leads as map of int to bool init {};
+    def next as int init 0;
+    while ($next < len($work)) {
+        def n as int init $work[$next];
+        $next = $next + 1;
+        if (isA($s, $n, "MarkerResult")) {
+            $up[] = $n;
+            $leads[$n] = true;
+            continue;
+        }
+        if (not hasChildren($s, $n)) {
+            continue;
+        }
+        for (def child in $s.children[$n]) {
+            if ($child == 0) {
+                continue;
+            }
+            if (not maps.has($queued, $child)) {
+                $queued[$child] = true;
+                $work[] = $child;
+            }
+            if (not maps.has($parents, $child)) {
+                $parents[$child] = [];
+            }
+            $parents[$child][] = $n;
+        }
+    }
+    $next = 0;
+    while ($next < len($up)) {
+        def n as int init $up[$next];
+        $next = $next + 1;
+        # no walk passes through another sample
+        if (isA($s, $n, "Sample") or not maps.has($parents, $n)) {
+            continue;
+        }
+        for (def parent in $parents[$n]) {
+            if (not maps.has($leads, $parent)) {
+                $leads[$parent] = true;
+                $up[] = $parent;
+            }
+        }
+    }
+    return $leads;
+}
+
 # The MarkerResult objects inside a sample (its analysis record holds
-# them), in stream order; other samples are not entered.
-func markersUnder(s as javaser.Stream, root as int) {
+# them), in stream order; other samples are not entered. Only nodes in
+# `leads` are walked, at most `budget` of them.
+func markersUnder(s as javaser.Stream, root as int, leads as map of int to bool, budget as int) {
     # a work list walked by index and never shrunk: removing items by
     # slicing would copy the list on every step
     def seen as map of int to bool init {};
@@ -268,6 +352,9 @@ func markersUnder(s as javaser.Stream, root as int) {
     while ($next < len($work)) {
         def n as int init $work[$next];
         $next = $next + 1;
+        if ($next > $budget) {
+            throw Error{kind: "limit", message: "the project's samples share too many objects"};
+        }
         if (isA($s, $n, "MarkerResult")) {
             $found[] = $n;
             continue;
@@ -276,13 +363,13 @@ func markersUnder(s as javaser.Stream, root as int) {
             continue;
         }
         for (def child in $s.children[$n]) {
-            if ($child != 0 and not maps.has($seen, $child)) {
+            if (maps.has($leads, $child) and not maps.has($seen, $child)) {
                 $seen[$child] = true;
                 $work[] = $child;
             }
         }
     }
-    return lists.sort($found);
+    return Under{markers: lists.sort($found), walked: $next};
 }
 
 func marker(s as javaser.Stream, n as int) {
@@ -302,6 +389,9 @@ func alleles(s as javaser.Stream, c as list of int, i as int) {
         return $out;
     }
     def items as list of int init customOf($s, $c[$i]);
+    if (len($items) == 0) {
+        throw Error{kind: "genotf", message: "custom item {$i} of a MarkerResult is no ArrayList"};
+    }
     for (def k in 1..len($items)) {
         if (isA($s, $items[$k], "Allele")) {
             $out[] = allele($s, $items[$k]);
